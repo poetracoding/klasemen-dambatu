@@ -369,13 +369,22 @@
             </ul>
         </div>
 
+        <!-- Bar 4 Batu Tersimpan (Terbuka saat Ronde Selesai) -->
+        <div id="tableHiddenRevealBar" class="hidden px-3 sm:px-5 py-2.5 bg-black/45 border-t border-amber-400/25 flex flex-wrap items-center justify-between gap-2 shrink-0 relative z-20">
+            <div class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-amber-300">
+                <i class="bi bi-unlock-fill"></i>
+                <span>4 Batu Tersimpan (Terbuka)</span>
+            </div>
+            <div id="tableHiddenRevealTiles" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
+        </div>
+
         <!-- Bar Log Langkah Terakhir -->
         <div class="px-3 sm:px-5 py-1.5 sm:py-2 bg-black/35 border-t border-white/10 text-[11px] sm:text-xs text-emerald-100/90 flex items-center justify-between gap-2 shrink-0 relative z-20">
             <div class="flex items-center gap-2 min-w-0">
                 <i class="bi bi-clock-history text-emerald-300 shrink-0"></i>
                 <span id="lastMoveLog" class="truncate">Pilih jumlah pemain dan tingkat kesulitan, lalu mulai permainan.</span>
             </div>
-            <span class="sm:hidden text-[10px] font-mono text-amber-300 shrink-0">4 Tertutup</span>
+            <span id="mobileHiddenDeckBadge" class="sm:hidden text-[10px] font-mono text-amber-300 shrink-0">4 Tertutup</span>
         </div>
     </div>
 

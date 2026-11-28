@@ -1065,9 +1065,12 @@
 
         wrap.innerHTML = opponents.map(p => {
             const isTurn = state.isRunning && state.currentTurn === p.id;
-            const miniCards = Array.from({ length: p.hand.length }).map(() =>
-                '<span class="opponent-mini-stone"></span>'
-            ).join('');
+            const revealHand = state.isFinished;
+            const miniCards = revealHand
+                ? p.hand.map(t => buildDominoHtml(t.a, t.b, { vertical: false, variant: 'mini' })).join('')
+                : Array.from({ length: p.hand.length }).map(() =>
+                    '<span class="opponent-mini-stone"></span>'
+                ).join('');
 
             const lastAct = state.lastActionByPlayer[p.id];
             const actionBadge = lastAct
@@ -1076,11 +1079,13 @@
 
             const statusText = !state.hasStarted
                 ? '<span class="text-[9px] sm:text-[10px] text-slate-400">Siap</span>'
-                : (isTurn
-                    ? '<span class="text-[9px] sm:text-[10px] font-bold text-indigo-600 dark:text-indigo-400 animate-pulse">Berpikir...</span>'
-                    : (p.passed
-                        ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 uppercase">Lewat</span>'
-                        : actionBadge));
+                : (revealHand
+                    ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono font-bold ${p.hand.length === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'}">${handPipSum(p.hand)} mata</span>`
+                    : (isTurn
+                        ? '<span class="text-[9px] sm:text-[10px] font-bold text-indigo-600 dark:text-indigo-400 animate-pulse">Berpikir...</span>'
+                        : (p.passed
+                            ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 uppercase">Lewat</span>'
+                            : actionBadge)));
 
             return `
                 <div class="rounded-xl sm:rounded-2xl p-2 sm:p-3.5 border transition-all ${isTurn ? 'bg-indigo-50/90 dark:bg-indigo-950/60 border-indigo-400 ring-2 ring-indigo-400/40 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-2xs'}">
@@ -1098,8 +1103,8 @@
                             ${p.hand.length}
                         </span>
                     </div>
-                    <div class="flex items-center justify-between gap-1 min-h-[18px] sm:min-h-[20px]">
-                        <div class="flex flex-wrap items-center gap-0.5">${miniCards || (state.hasStarted ? '<span class="text-[10px] text-emerald-600 font-bold">Habis!</span>' : '<span class="text-[10px] text-slate-400">-</span>')}</div>
+                    <div class="flex items-center justify-between gap-1.5 min-h-[18px] sm:min-h-[20px]">
+                        <div class="flex flex-wrap items-center ${revealHand ? 'gap-1.5' : 'gap-0.5'}">${miniCards || (state.hasStarted ? '<span class="text-[10px] text-emerald-600 font-bold">Habis!</span>' : '<span class="text-[10px] text-slate-400">-</span>')}</div>
                         ${statusText}
                     </div>
                 </div>
@@ -1323,6 +1328,37 @@
 
         if (logEl) {
             logEl.textContent = state.logs[0] || 'Pilih jumlah pemain dan tingkat kesulitan, lalu mulai permainan.';
+        }
+
+        // Tampilkan 4 batu tersimpan secara terbuka di meja saat ronde selesai
+        const hiddenDeckVisual = document.getElementById('hiddenDeckVisual');
+        const mobileHiddenBadge = document.getElementById('mobileHiddenDeckBadge');
+        const revealBar = document.getElementById('tableHiddenRevealBar');
+        const revealTilesEl = document.getElementById('tableHiddenRevealTiles');
+        if (state.isFinished && state.hiddenTiles.length > 0) {
+            if (hiddenDeckVisual) {
+                hiddenDeckVisual.classList.add('!hidden');
+            }
+            if (mobileHiddenBadge) {
+                mobileHiddenBadge.classList.add('hidden');
+            }
+            if (revealBar && revealTilesEl) {
+                revealTilesEl.innerHTML = state.hiddenTiles.map(t =>
+                    buildDominoHtml(t.a, t.b, { vertical: false, variant: 'mini' })
+                ).join('');
+                revealBar.classList.remove('hidden');
+            }
+        } else {
+            if (hiddenDeckVisual) {
+                hiddenDeckVisual.classList.remove('!hidden');
+            }
+            if (mobileHiddenBadge) {
+                mobileHiddenBadge.classList.remove('hidden');
+            }
+            if (revealBar && revealTilesEl) {
+                revealBar.classList.add('hidden');
+                revealTilesEl.innerHTML = '';
+            }
         }
 
         if (!boardEl) return;
