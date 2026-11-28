@@ -8,7 +8,20 @@
     $tglStr = $m->tanggal ? \Carbon\Carbon::parse($m->tanggal)->format('Y-m-d') : null;
 @endphp
 
+@php
+    $homeLabel = $m->homeTeam->nama_tim ?? ('Tim #' . $m->tim_home);
+    $awayLabel = $m->awayTeam->nama_tim ?? ('Tim #' . $m->tim_away);
+    $matchMetaTitle = $skorAda
+        ? $homeLabel . ' ' . (int) ($m->skor_home ?? 0) . ' - ' . (int) ($m->skor_away ?? 0) . ' ' . $awayLabel . ' — ' . ($liga->nama_liga ?? 'Liga Dam Batu')
+        : $homeLabel . ' vs ' . $awayLabel . ' — ' . ($liga->nama_liga ?? 'Liga Dam Batu');
+    $matchMetaDesc = $skorAda
+        ? 'Hasil & detail pertandingan #' . (int) $m->nomor_pertandingan . ': ' . $homeLabel . ' (' . (int) ($m->skor_home ?? 0) . ') vs (' . (int) ($m->skor_away ?? 0) . ') ' . $awayLabel . '.'
+        : 'Jadwal, prediksi peluang menang, dan polling dukungan untuk laga #' . (int) $m->nomor_pertandingan . ': ' . $homeLabel . ' vs ' . $awayLabel . '.';
+@endphp
+
 @section('title', 'Detail Pertandingan #' . $m->nomor_pertandingan)
+@section('meta_title', $matchMetaTitle)
+@section('meta_description', $matchMetaDesc)
 
 @section('content')
 <div class="mb-6">

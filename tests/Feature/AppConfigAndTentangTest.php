@@ -120,4 +120,41 @@ class AppConfigAndTentangTest extends TestCase
 
         $res->assertSessionHasErrors(['app_icon', 'theme_color']);
     }
+
+    public function test_open_graph_meta_tags_render_for_whatsapp_link_previews(): void
+    {
+        $admin = $this->createAdmin();
+        $liga = Liga::current();
+        $liga->update([
+            'nama_liga' => 'Liga Dam Batu',
+            'app_tagline' => 'Portal resmi klasemen & jadwal turnamen',
+        ]);
+
+        // Homepage Open Graph tags
+        $home = $this->get('/');
+        $home->assertStatus(200);
+        $home->assertSee('<meta property="og:site_name" content="Liga Dam Batu">', false);
+        $home->assertSee('<meta property="og:description" content="Portal resmi klasemen &amp; jadwal turnamen">', false);
+        $home->assertSee('<meta property="og:image" content="', false);
+        $home->assertSee('<meta name="twitter:card" content="summary">', false);
+
+        // Berita detail Open Graph tags
+        $berita = \App\Models\Berita::create([
+            'liga_id' => $liga->id,
+            'user_id' => $admin->id,
+            'judul' => 'Duel Sengit Puncak Klasemen',
+            'slug' => 'duel-sengit-puncak-klasemen',
+            'kategori' => 'Berita',
+            'ringkasan' => 'Ringkasan khusus preview WhatsApp berita.',
+            'isi' => 'Isi berita lengkap.',
+            'status' => 'published',
+            'published_at' => now()->subMinute(),
+        ]);
+
+        $beritaRes = $this->get(route('berita.show', $berita->slug));
+        $beritaRes->assertStatus(200);
+        $beritaRes->assertSee('<meta property="og:type" content="article">', false);
+        $beritaRes->assertSee('<meta property="og:title" content="Duel Sengit Puncak Klasemen — Liga Dam Batu">', false);
+        $beritaRes->assertSee('<meta property="og:description" content="Ringkasan khusus preview WhatsApp berita.">', false);
+    }
 }

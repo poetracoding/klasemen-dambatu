@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
 @section('title', $berita->judul)
+@section('meta_type', 'article')
+@section('meta_title', $berita->judul . ' — ' . ($liga->nama_liga ?? 'Liga Dam Batu'))
+@section('meta_description', trim((string) ($berita->ringkasan ?: \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', strip_tags((string) $berita->isi)), 160))))
+@if ($berita->gambar_url)
+    @section('meta_image', url($berita->gambar_url))
+@endif
 
 @section('content')
 <div class="mb-6 flex items-center justify-between gap-3">
