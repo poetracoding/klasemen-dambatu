@@ -149,5 +149,26 @@ class UxGameAndPdfEnhancementsTest extends TestCase
         $this->assertStringContainsString('html.dark .bg-emerald-100\/60', $css);
         $this->assertStringContainsString('html.dark .bg-amber-50\/90', $css);
         $this->assertStringContainsString('html.dark .bg-sky-50', $css);
+        $this->assertStringContainsString('scroll-padding-top', $css);
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $css);
+    }
+
+    public function test_accessibility_skip_link_modal_dialogs_and_match_detail_h1(): void
+    {
+        [, , , $match] = $this->seedLigaWithTwoTeams();
+
+        $home = $this->get('/');
+        $home->assertStatus(200);
+        $home->assertSee('href="#main-content"', false);
+        $home->assertSee('id="main-content"', false);
+
+        $detail = $this->get(route('pertandingan.detail', $match->id));
+        $detail->assertStatus(200);
+        $detail->assertSee('<h1 ', false);
+
+        $game = $this->get('/game');
+        $game->assertStatus(200);
+        $game->assertSee('role="dialog" aria-modal="true" id="roundEndModal"', false);
+        $game->assertSee('role="dialog" aria-modal="true" id="rulesModal"', false);
     }
 }

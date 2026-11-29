@@ -218,7 +218,7 @@
 </div>
 
 <!-- Modal Aturan & Kontrol -->
-<div id="flappyRulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+<div role="dialog" aria-modal="true" id="flappyRulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
     <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
         <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">

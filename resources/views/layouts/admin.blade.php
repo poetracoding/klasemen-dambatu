@@ -118,6 +118,9 @@
     <script>window.BASE_URL = '{{ url('/') }}';</script>
 </head>
 <body class="min-h-full flex flex-col text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 antialiased font-sans transition-colors duration-200" data-area="admin">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-bold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white">
+    Langsung ke konten utama
+</a>
 
 <!-- Admin Navigation -->
 <nav class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-slate-100 shadow-md">
@@ -222,10 +225,10 @@
 
             <!-- Mobile Hamburger Button -->
             <div class="flex lg:hidden items-center gap-1.5 shrink-0">
-                <button type="button" onclick="toggleTheme()" class="theme-toggle-btn p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none" title="Beralih Mode Gelap/Terang" aria-label="Toggle Theme">
+                <button type="button" onclick="toggleTheme()" class="theme-toggle-btn p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" title="Beralih Mode Gelap/Terang" aria-label="Toggle Theme">
                     <i class="theme-toggle-icon bi bi-moon-stars-fill text-indigo-400 text-base"></i>
                 </button>
-                <button type="button" id="navToggle" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none" aria-label="Toggle Navigation">
+                <button type="button" id="navToggle" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" aria-label="Toggle Navigation">
                     <i class="bi bi-list text-2xl"></i>
                 </button>
             </div>
@@ -288,7 +291,7 @@
 </nav>
 
 <!-- Main Wrapper -->
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+<main id="main-content" tabindex="-1" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full focus:outline-none">
     <!-- Flash Messages -->
     @if (session('success'))
         <div class="alert-box flex items-start justify-between p-4 mb-5 rounded-xl border bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 shadow-xs transition-all" role="alert">

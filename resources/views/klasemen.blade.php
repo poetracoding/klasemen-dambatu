@@ -15,7 +15,7 @@
         <a href="{{ route('perbandingan') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700/70 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 shadow-xs transition-colors print:hidden" title="Bandingkan statistik 2 tim secara langsung">
             <i class="bi bi-arrows-angle-contract"></i> Bandingkan Tim (H2H)
         </a>
-        <a href="{{ route('klasemen.pdf') }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white shadow-xs transition-colors print:hidden" title="Buka PDF untuk dicetak">
+        <a href="{{ route('klasemen.pdf') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white shadow-xs transition-colors print:hidden" title="Buka PDF untuk dicetak">
             <i class="bi bi-printer"></i> Cetak PDF
         </a>
         <a href="{{ route('klasemen.pdf', ['download' => 1]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition-colors print:hidden" title="Unduh berkas PDF">

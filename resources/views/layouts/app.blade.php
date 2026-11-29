@@ -133,6 +133,9 @@
     <script>window.BASE_URL = '{{ url('/') }}';</script>
 </head>
 <body class="min-h-full flex flex-col text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 antialiased font-sans transition-colors duration-200" data-area="public">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-bold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white">
+    Langsung ke konten utama
+</a>
 @php
     $fcmService = app(\App\Services\FcmService::class);
     $fcmReady = $fcmService->isClientReady();
@@ -253,16 +256,16 @@
             <div class="flex lg:hidden items-center gap-1.5 shrink-0">
                 @if ($fcmReady)
                     <button type="button"
-                        class="fcm-toggle-btn relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none cursor-pointer"
+                        class="fcm-toggle-btn relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
                         title="Aktifkan Notifikasi Skor & Berita" aria-label="Toggle Notifikasi Push">
                         <i class="fcm-bell-icon bi bi-bell text-base"></i>
                         <span class="fcm-bell-dot hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500 ring-2 ring-white dark:ring-slate-900"></span>
                     </button>
                 @endif
-                <button type="button" onclick="toggleTheme()" class="theme-toggle-btn p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none" title="Beralih Mode Gelap/Terang" aria-label="Toggle Theme">
+                <button type="button" onclick="toggleTheme()" class="theme-toggle-btn p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" title="Beralih Mode Gelap/Terang" aria-label="Toggle Theme">
                     <i class="theme-toggle-icon bi bi-moon-stars-fill text-indigo-500 dark:text-amber-400 text-base"></i>
                 </button>
-                <button type="button" id="navToggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none" aria-label="Toggle Navigation">
+                <button type="button" id="navToggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" aria-label="Toggle Navigation">
                     <i class="bi bi-list text-2xl"></i>
                 </button>
             </div>
@@ -332,7 +335,7 @@
 @include('partials.running_text')
 
 <!-- Main Wrapper -->
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+<main id="main-content" tabindex="-1" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full focus:outline-none">
     <!-- Flash Messages -->
     @if (session('success'))
         <div class="alert-box flex items-start justify-between p-4 mb-5 rounded-xl border bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 shadow-xs transition-all" role="alert">

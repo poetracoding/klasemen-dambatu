@@ -18,7 +18,7 @@
                 <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-4 sm:w-8 bg-gradient-to-l from-white dark:from-slate-900 to-transparent z-10"></div>
 
                 <!-- Scrolling Marquee Track (Repeated twice for seamless loop) -->
-                <div class="animate-marquee-scroll flex items-center gap-2 sm:gap-4 group" style="animation-duration: {{ max(28, $tickerMatches->count() * 3.5) }}s;">
+                <div id="runningTextTrack" class="animate-marquee-scroll flex items-center gap-2 sm:gap-4 group" style="animation-duration: {{ max(28, $tickerMatches->count() * 3.5) }}s;">
                     @for ($loopCount = 0; $loopCount < 2; $loopCount++)
                         <div class="flex items-center gap-2 sm:gap-3">
                             @foreach ($tickerMatches as $m)
@@ -78,6 +78,16 @@
                     @endfor
                 </div>
             </div>
+
+            <!-- Kontrol Jeda/Putar Running Text (Aksesibilitas WCAG) -->
+            <button type="button" id="btnToggleTicker"
+                    aria-pressed="false"
+                    aria-label="Jeda teks berjalan"
+                    title="Jeda / Putar teks berjalan"
+                    class="flex items-center justify-center w-8 sm:w-9 self-stretch border-l border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 transition-colors shrink-0 cursor-pointer z-20"
+                    onclick="(function(btn){ var t = document.getElementById('runningTextTrack'); if (!t) return; var paused = t.classList.toggle('marquee-paused'); btn.setAttribute('aria-pressed', paused ? 'true' : 'false'); btn.setAttribute('aria-label', paused ? 'Putar teks berjalan' : 'Jeda teks berjalan'); var ic = btn.querySelector('i'); if (ic) ic.className = paused ? 'bi bi-play-fill text-xs' : 'bi bi-pause-fill text-xs'; })(this)">
+                <i class="bi bi-pause-fill text-xs" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
 @endif

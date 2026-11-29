@@ -261,7 +261,7 @@
 </div>
 
 <!-- MODAL 1: Detail Sertifikat Hak Milik (SHM) -->
-<div id="monoShmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+<div role="dialog" aria-modal="true" id="monoShmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
     <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
         <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sertifikat Hak Milik (SHM)</h3>
@@ -274,7 +274,7 @@
 </div>
 
 <!-- MODAL 2: Lelang Cepat (Auction) -->
-<div id="monoAuctionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+<div role="dialog" aria-modal="true" id="monoAuctionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
     <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
         <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white">
             <h3 class="text-sm font-extrabold flex items-center gap-2">
@@ -288,7 +288,7 @@
 </div>
 
 <!-- MODAL 3: Barter / Perdagangan (Trade) -->
-<div id="monoTradeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+<div role="dialog" aria-modal="true" id="monoTradeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
     <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -304,7 +304,7 @@
 </div>
 
 <!-- MODAL 4: Kartu Dana Umum / Kesempatan -->
-<div id="monoCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+<div role="dialog" aria-modal="true" id="monoCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden text-center">
         <div id="monoCardHeader" class="px-4 py-3 text-white font-extrabold text-sm">KARTU</div>
         <div class="p-5 space-y-4">
@@ -320,7 +320,7 @@
 </div>
 
 <!-- MODAL 5: Akhir Pertandingan -->
-<div id="monoEndModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
+<div role="dialog" aria-modal="true" id="monoEndModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
     <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
         <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-emerald-600 text-white flex items-center justify-between">
             <h3 class="text-base font-extrabold flex items-center gap-2">
@@ -336,7 +336,7 @@
 </div>
 
 <!-- MODAL 6: Aturan Monopoli Nusantara -->
-<div id="monoRulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+<div role="dialog" aria-modal="true" id="monoRulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
     <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
         <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">

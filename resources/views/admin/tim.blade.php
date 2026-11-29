@@ -11,7 +11,7 @@
         </span>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ route('tim.pdf') }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors shadow-xs" title="Buka PDF untuk dicetak">
+        <a href="{{ route('tim.pdf') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors shadow-xs" title="Buka PDF untuk dicetak">
             <i class="bi bi-printer"></i> Cetak PDF
         </a>
         <a href="{{ route('tim.pdf', ['download' => 1]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs" title="Unduh berkas PDF">
@@ -129,7 +129,7 @@
 </div>
 
 <!-- Modal Edit Tim -->
-<div id="editModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+<div role="dialog" aria-modal="true" id="editModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200">
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
             <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">

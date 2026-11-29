@@ -30,7 +30,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <a href="{{ route('admin.pengaturan.report.pdf', $pdfParams) }}" target="_blank"
+        <a href="{{ route('admin.pengaturan.report.pdf', $pdfParams) }}" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs">
             <i class="bi bi-printer"></i>
             <span>Pratinjau PDF</span>

@@ -470,7 +470,7 @@
     </div>
 
     <!-- Modal Hasil Akhir Ronde -->
-    <div id="roundEndModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
+    <div role="dialog" aria-modal="true" id="roundEndModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
             <div class="text-center mb-4 sm:mb-5">
                 <div id="roundResultIcon" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center text-2xl bg-emerald-100 text-emerald-600">
@@ -504,7 +504,7 @@
     </div>
 
     <!-- Modal Aturan Main -->
-    <div id="rulesModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
+    <div role="dialog" aria-modal="true" id="rulesModal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
                 <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">

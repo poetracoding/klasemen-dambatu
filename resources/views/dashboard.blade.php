@@ -32,7 +32,7 @@
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('tim.pdf') }}" target="_blank"
+            <a href="{{ route('tim.pdf') }}" target="_blank" rel="noopener noreferrer"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-xs"
                 title="Cetak / Unduh Daftar Tim Peserta">
                 <i class="bi bi-people"></i> Daftar Tim
@@ -89,7 +89,7 @@
             <div class="text-3xl font-extrabold text-slate-900">{{ (int) $totalTim }}</div>
             <div class="flex items-center justify-between text-xs text-slate-400 mt-1">
                 <span>Tim terdaftar</span>
-                <a href="{{ route('tim.pdf') }}" target="_blank"
+                <a href="{{ route('tim.pdf') }}" target="_blank" rel="noopener noreferrer"
                     class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-semibold"
                     title="Buka PDF Daftar Tim">
                     <i class="bi bi-file-earmark-arrow-down"></i> PDF

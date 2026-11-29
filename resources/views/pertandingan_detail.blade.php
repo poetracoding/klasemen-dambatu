@@ -24,10 +24,13 @@
 @section('meta_description', $matchMetaDesc)
 
 @section('content')
-<div class="mb-6">
-    <a href="{{ route('jadwal') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
-        <i class="bi bi-arrow-left"></i> Kembali ke Jadwal Liga
+<div class="mb-6 flex flex-wrap items-center justify-between gap-2">
+    <a href="{{ route('jadwal') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke Jadwal Liga
     </a>
+    <h1 class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100">
+        Detail Pertandingan #{{ (int) $m->nomor_pertandingan }}: {{ $homeLabel }} vs {{ $awayLabel }}
+    </h1>
 </div>
 
 <!-- Match Arena Card -->

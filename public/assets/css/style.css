@@ -1,5 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
+html {
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 5rem;
+}
+
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -632,6 +637,32 @@ html.dark .border-red-200 {
 @media print {
     .mobile-bottom-nav {
         display: none !important;
+    }
+}
+
+/* Ticker pause toggle */
+.marquee-paused {
+    animation-play-state: paused !important;
+}
+
+/* Reduced Motion Accessibility (WCAG 2.2) */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+    .animate-marquee-scroll {
+        animation: none !important;
+        overflow-x: auto;
+    }
+    .ldb-fade-in,
+    .animate-pulse,
+    .animate-bounce,
+    .animate-spin {
+        animation: none !important;
+    }
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
     }
 }
 

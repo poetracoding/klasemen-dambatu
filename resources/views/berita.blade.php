@@ -62,7 +62,7 @@
             <article class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col hover:border-indigo-300 transition-all">
                 <a href="{{ route('berita.show', $b->slug) }}" class="block h-44 bg-slate-100 overflow-hidden relative group">
                     @if ($b->gambar_url)
-                        <img src="{{ $b->gambar_url }}" alt="{{ $b->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                        <img loading="lazy" src="{{ $b->gambar_url }}" alt="{{ $b->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
                     @else
                         <div class="w-full h-full bg-gradient-to-br from-indigo-500/15 to-violet-500/15 flex items-center justify-center text-indigo-400">
                             <i class="bi bi-newspaper text-4xl"></i>

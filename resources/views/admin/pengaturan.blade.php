@@ -95,7 +95,7 @@
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <label class="block text-xs font-semibold text-slate-700">Konten Halaman "Tentang Aplikasi"</label>
-                    <a href="{{ route('tentang') }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline">
+                    <a href="{{ route('tentang') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline">
                         <span>Lihat Halaman</span>
                         <i class="bi bi-box-arrow-up-right"></i>
                     </a>

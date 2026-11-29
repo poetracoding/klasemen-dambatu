@@ -104,7 +104,7 @@
                                 {{ $idx + 1 }}
                             </td>
                             <td class="py-3.5 px-4">
-                                <a href="{{ route('tim.detail', $t['id']) }}" target="_blank" class="font-bold text-slate-900 hover:text-indigo-600 transition-colors">
+                                <a href="{{ route('tim.detail', $t['id']) }}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-indigo-600 transition-colors">
                                     {{ $t['nama_tim'] }}
                                 </a>
                                 @include('partials.team_players', [
