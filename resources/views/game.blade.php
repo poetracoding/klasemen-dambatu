@@ -326,21 +326,21 @@
             <!-- Overlay Start Game (sebelum permainan dimulai) -->
             <div id="startOverlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 sm:p-6 text-center">
                 <div class="flex items-center justify-center gap-3 mb-3.5" aria-hidden="true">
-                    <!-- Kartu Dekorasi 6|6 dengan Mata Domino Asli -->
+                    <!-- Kartu Dekorasi 2|4 dengan Mata Domino Asli -->
                     <div class="domino-3d domino-3d--board w-[68px] h-[34px] flex-row -rotate-6">
                         <div class="w-1/2 h-full flex items-center justify-center p-1">
                             <div class="grid grid-cols-3 grid-rows-3 w-full h-full place-items-center">
-                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span>
-                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span>
-                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span>
+                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#2563eb"></span><span></span><span></span>
+                                <span></span><span></span><span></span>
+                                <span></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#2563eb"></span>
                             </div>
                         </div>
                         <div class="domino-divider-v"><span class="domino-brass-pin"></span></div>
                         <div class="w-1/2 h-full flex items-center justify-center p-1">
                             <div class="grid grid-cols-3 grid-rows-3 w-full h-full place-items-center">
-                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span>
-                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span>
-                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#0f172a"></span>
+                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#d97706"></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#d97706"></span>
+                                <span></span><span></span><span></span>
+                                <span class="domino-pip w-1.5 h-1.5" style="background-color:#d97706"></span><span></span><span class="domino-pip w-1.5 h-1.5" style="background-color:#d97706"></span>
                             </div>
                         </div>
                     </div>
