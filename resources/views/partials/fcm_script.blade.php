@@ -200,6 +200,41 @@
         return swRegPromise;
     }
 
+    async function saveSubscription(token) {
+        const preferences = localStorage.getItem('dambatu_favorite_teams');
+        const response = await fetch(SUBSCRIBE_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': getCsrfToken(),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                token,
+                notify_skor: true,
+                notify_berita: true,
+                ...(preferences === null ? {} : { favorite_team_ids: JSON.parse(preferences) })
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('Gagal menyimpan preferensi notifikasi');
+        }
+
+        if (preferences === localStorage.getItem('dambatu_favorite_teams')) {
+            localStorage.removeItem('dambatu_favorite_teams_pending');
+        }
+    }
+
+    window.syncDambatuTeamNotifications = async function () {
+        const token = localStorage.getItem(STORAGE_KEY);
+        if (!token || Notification.permission !== 'granted') return false;
+
+        await saveSubscription(token);
+        return true;
+    };
+
     async function subscribeBrowser() {
         const permission = Notification.permission === 'granted'
             ? 'granted'
@@ -229,24 +264,7 @@
             throw new Error('Token FCM tidak diterima');
         }
 
-        const res = await fetch(SUBSCRIBE_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': getCsrfToken(),
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({
-                token: token,
-                notify_skor: true,
-                notify_berita: true
-            })
-        });
-
-        if (!res.ok) {
-            throw new Error('Gagal menyimpan token notifikasi');
-        }
+        await saveSubscription(token);
 
         localStorage.setItem(STORAGE_KEY, token);
         localStorage.removeItem(PROMPT_STATE_KEY);
@@ -310,23 +328,10 @@
                     vapidKey: VAPID_KEY,
                     serviceWorkerRegistration: reg
                 });
-            }).then(function (freshToken) {
-                if (freshToken && freshToken !== existingToken) {
+            }).then(async function (freshToken) {
+                if (freshToken && (freshToken !== existingToken || localStorage.getItem('dambatu_favorite_teams_pending'))) {
+                    await saveSubscription(freshToken);
                     localStorage.setItem(STORAGE_KEY, freshToken);
-                    fetch(SUBSCRIBE_URL, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': getCsrfToken(),
-                            'X-Requested-With': 'XMLHttpRequest'
-                        },
-                        body: JSON.stringify({
-                            token: freshToken,
-                            notify_skor: true,
-                            notify_berita: true
-                        })
-                    }).catch(function () {});
                 }
             }).catch(function (err) {
                 console.error('FCM Refresh Error:', err);

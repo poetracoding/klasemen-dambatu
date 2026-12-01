@@ -31,6 +31,17 @@
     <h1 class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100">
         Detail Pertandingan #{{ (int) $m->nomor_pertandingan }}: {{ $homeLabel }} vs {{ $awayLabel }}
     </h1>
+    <div class="flex flex-wrap gap-2 print:hidden">
+        <a href="{{ route('pertandingan.pdf', $m->id) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
+            <i class="bi bi-download" aria-hidden="true"></i> Unduh Detail PDF
+        </a>
+        @if ($m->status === 'selesai')
+            <button id="unduh-kartu-hasil" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:text-indigo-300">
+                <i class="bi bi-image" aria-hidden="true"></i> Unduh Kartu Hasil
+            </button>
+            <span id="unduh-kartu-status" role="status" class="self-center text-xs text-slate-600"></span>
+        @endif
+    </div>
 </div>
 
 <!-- Match Arena Card -->
@@ -317,6 +328,9 @@
 @endsection
 
 @section('scripts')
+@if ($m->status === 'selesai')
+    @include('partials.match_result_download')
+@endif
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';

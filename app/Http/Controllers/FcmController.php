@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FcmToken;
+use App\Models\Tim;
 use App\Models\Liga;
 use App\Services\FcmService;
 use Illuminate\Http\JsonResponse;
@@ -129,10 +130,18 @@ JS;
             'token' => 'required|string|min:20|max:512',
             'notify_skor' => 'sometimes|boolean',
             'notify_berita' => 'sometimes|boolean',
+            'favorite_team_ids' => 'sometimes|array|max:100',
+            'favorite_team_ids.*' => 'required|integer|min:1|distinct',
         ]);
 
         $token = trim($validated['token']);
         $tokenHash = FcmToken::hashToken($token);
+
+        $preferences = [];
+        if (array_key_exists('favorite_team_ids', $validated)) {
+            $ids = Tim::whereIn('id', $validated['favorite_team_ids'])->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $preferences['favorite_team_ids'] = $ids ?: null;
+        }
 
         FcmToken::updateOrCreate(
             ['token_hash' => $tokenHash],
@@ -142,6 +151,7 @@ JS;
                 'notify_berita' => array_key_exists('notify_berita', $validated) ? (bool) $validated['notify_berita'] : true,
                 'user_agent' => mb_substr((string) $request->userAgent(), 0, 255) ?: null,
                 'last_seen_at' => now(),
+                ...$preferences,
             ]
         );
 

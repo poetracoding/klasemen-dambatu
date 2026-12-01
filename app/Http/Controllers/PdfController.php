@@ -96,6 +96,21 @@ class PdfController extends Controller
         return $pdf->stream($filename);
     }
 
+    public function pertandingan($id)
+    {
+        $liga = Liga::current();
+        $match = $liga->pertandingans()->with(['homeTeam', 'awayTeam', 'pemenang'])->findOrFail($id);
+
+        return Pdf::loadView('pdf.pertandingan', compact('liga', 'match'))
+            ->setPaper('a4', 'portrait')
+            ->setOption([
+                'isRemoteEnabled' => false,
+                'isPhpEnabled' => false,
+                'defaultFont' => 'DejaVu Sans',
+            ])
+            ->download("pertandingan-{$match->nomor_pertandingan}.pdf");
+    }
+
     public function tim(Request $request)
     {
         $liga = Liga::current();

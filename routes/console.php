@@ -15,6 +15,11 @@ Artisan::command('berita:notify-scheduled', function (FcmService $fcm) {
     $this->info("Notifikasi berita terjadwal diproses: {$sent} artikel.");
 })->purpose('Kirim notifikasi FCM untuk berita terjadwal yang sudah waktunya terbit');
 
+Artisan::command('tim:notify-upcoming', function (FcmService $fcm) {
+    $sent = $fcm->dispatchDueTeamReminders();
+    $this->info("Pengingat tim favorit diproses: {$sent} pertandingan.");
+})->purpose('Kirim pengingat laga ke pengikut tim dalam 30 menit sebelum mulai');
+
 Artisan::command('visitor:prune {--days=90}', function () {
     $days = max(7, (int) $this->option('days'));
     $cutoff = now()->subDays($days)->toDateString();
@@ -23,3 +28,4 @@ Artisan::command('visitor:prune {--days=90}', function () {
 })->purpose('Bersihkan riwayat visitor_logs lama agar tabel tetap ringan');
 
 Schedule::command('berita:notify-scheduled')->everyMinute()->withoutOverlapping();
+Schedule::command('tim:notify-upcoming')->everyMinute()->withoutOverlapping();

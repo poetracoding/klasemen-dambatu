@@ -10,6 +10,7 @@ class FcmToken extends Model
         'token',
         'token_hash',
         'notify_skor',
+        'favorite_team_ids',
         'notify_berita',
         'user_agent',
         'last_seen_at',
@@ -17,6 +18,7 @@ class FcmToken extends Model
 
     protected $casts = [
         'notify_skor' => 'boolean',
+        'favorite_team_ids' => 'array',
         'notify_berita' => 'boolean',
         'last_seen_at' => 'datetime',
     ];

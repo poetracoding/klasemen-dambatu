@@ -666,5 +666,108 @@ html.dark .border-red-200 {
     }
 }
 
+.berita-body > * + * {
+  margin-top: 1rem;
+}
 
+.berita-body :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 1.25em;
+  font-weight: 700;
+  line-height: 1.35;
+}
 
+.berita-body :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+.berita-body ul {
+  list-style-type: disc;
+}
+
+.berita-body ol {
+  list-style-type: decimal;
+}
+
+.berita-body blockquote {
+  border-inline-start: 3px solid #818cf8;
+  padding-inline-start: 1rem;
+}
+
+.berita-body a {
+  color: #4338ca;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+html.dark .berita-body a {
+  color: #c7d2fe;
+}
+
+.berita-suneditor.sun-editor {
+  overflow-wrap: anywhere;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.85rem;
+  font-family: inherit;
+}
+
+.berita-suneditor .se-toolbar {
+  padding: 0.3rem;
+  border-radius: 0.85rem 0.85rem 0 0;
+  background: #eef2ff;
+}
+
+.berita-suneditor .se-btn:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 1px;
+}
+
+.berita-suneditor .sun-editor-editable {
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+html.dark .berita-suneditor.sun-editor {
+  border-color: #475569;
+}
+
+.berita-body :is(img, figure, table) {
+  max-inline-size: 100%;
+}
+
+.berita-body img {
+  height: auto;
+}
+
+.berita-body figcaption {
+  font-size: 0.875em;
+  color: #64748b;
+}
+
+.berita-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.berita-body :is(th, td) {
+  border: 1px solid #94a3b8;
+  padding: 0.35rem 0.65rem;
+}
+
+.berita-body hr {
+  border-color: #94a3b8;
+}
+
+.berita-body pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #f1f5f9;
+}
+
+html.dark .berita-body pre {
+  background: #1e293b;
+}

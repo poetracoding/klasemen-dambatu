@@ -307,16 +307,177 @@ class BeritaTest extends TestCase
         $this->get('/berita/' . $second->fresh()->slug)->assertStatus(404);
     }
 
+    public function test_admin_can_preview_and_publish_plain_text_with_safe_links(): void
+    {
+        $input = [
+            'judul' => 'Berita dengan tautan',
+            'kategori' => 'Berita',
+            'isi' => "Lihat [Klasemen](/klasemen), [Nama Tim](/tim/1), dan [Laga](/pertandingan/1).\n"
+                . '[Tautan lain](https://example.org/jadwal) [Bahaya](javascript:alert) [Situs lain](//example.org) <b>Teks biasa</b>',
+            'status' => 'draft',
+        ];
+
+        $this->get('/admin/berita/tulis')->assertRedirect('/login');
+        $this->post('/admin/berita/pratinjau', $input)->assertRedirect('/login');
+
+        $this->actingAs($this->createAdmin())->get('/admin/berita/tulis')
+            ->assertOk()
+            ->assertSee('value="draft" selected', false)
+            ->assertSee('id="createBeritaPasteZone"', false)
+            ->assertSee('Sisipkan tautan');
+
+        $this->post('/admin/berita/pratinjau', $input + [
+            'gambar' => UploadedFile::fake()->image('pratinjau.png', 20, 20),
+        ])->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex')
+            ->assertSee('data:image/png;base64,', false)
+            ->assertSee('href="/tim/1">Nama Tim</a>', false);
+        $this->assertDatabaseCount('beritas', 0);
+
+        $this->post('/admin/berita', $input)->assertRedirect(route('admin.berita.index'));
+        $berita = Berita::firstOrFail();
+        $this->assertStringStartsWith('Lihat Klasemen, Nama Tim, dan Laga.', $berita->excerpt);
+        $this->get('/admin/berita/' . $berita->id . '/edit')
+            ->assertOk()
+            ->assertSee('id="createBeritaPasteZone"', false)
+            ->assertSee('Berita dengan tautan');
+        $this->put('/admin/berita/pratinjau/' . $berita->id, array_replace($input, ['judul' => 'Judul belum disimpan']))
+            ->assertOk()->assertSee('Judul belum disimpan');
+        $this->assertSame('Berita dengan tautan', $berita->fresh()->judul);
+        $this->get('/berita/' . $berita->slug)->assertNotFound();
+
+        $this->put('/admin/berita/' . $berita->id, array_replace($input, ['status' => 'published']))
+            ->assertRedirect(route('admin.berita.index'));
+        $this->get('/berita/' . $berita->slug)
+            ->assertOk()
+            ->assertSee('href="/klasemen">Klasemen</a>', false)
+            ->assertSee('href="/pertandingan/1">Laga</a>', false)
+            ->assertSee('href="https://example.org/jadwal">Tautan lain</a>', false)
+            ->assertDontSee('href="javascript:', false)
+            ->assertDontSee('href="//example.org', false)
+            ->assertSee('&lt;b&gt;Teks biasa&lt;/b&gt;', false);
+    }
+
+    public function test_news_formatting_is_shared_between_preview_and_published_article(): void
+    {
+        $input = [
+            'judul' => 'Catatan Turnamen',
+            'kategori' => 'Berita',
+            'status' => 'published',
+            'isi' => "## Pekan Pertama\n\n**Tebal**, *Miring*, ~~Coret~~\nBaris berikutnya\n\n"
+                . "- Tim A\n- Tim B\n\n1. Laga awal\n2. Laga akhir\n\n> Kutipan pemain\n\n"
+                . "[**Lihat klasemen**](/klasemen)\n\n![Foto](https://example.org/sampul.png)",
+        ];
+        $this->actingAs($this->createAdmin())->get('/admin/berita/tulis')
+            ->assertOk()
+            ->assertSee('Huruf besar')
+            ->assertSee('suneditor.min.css')
+            ->assertSee('suneditor.min.js');
+
+        $preview = $this->post('/admin/berita/pratinjau', $input)->assertOk();
+        $this->post('/admin/berita', $input)->assertRedirect(route('admin.berita.index'));
+        $article = $this->get('/berita/catatan-turnamen')->assertOk();
+
+        foreach ([$preview, $article] as $response) {
+            $response->assertSee('<h2>Pekan Pertama</h2>', false)
+                ->assertSee('<strong>Tebal</strong>', false)
+                ->assertSee('<em>Miring</em>', false)
+                ->assertSee('<del>Coret</del>', false)
+                ->assertSee("<br>\nBaris berikutnya", false)
+                ->assertSee("<ul>\n<li>Tim A</li>", false)
+                ->assertSee("<ol>\n<li>Laga awal</li>", false)
+                ->assertSee("<blockquote>\n<p>Kutipan pemain</p>", false)
+                ->assertSee('href="/klasemen"><strong>Lihat klasemen</strong></a>', false)
+                ->assertDontSee('src="https://example.org/sampul.png"', false);
+        }
+        $this->assertStringStartsWith('Pekan Pertama Tebal, Miring, Coret', Berita::firstOrFail()->excerpt);
+    }
+
+    public function test_visual_news_editor_sanitizes_and_preserves_supported_formats(): void
+    {
+        $input = [
+            'judul' => 'Berita Editor Visual',
+            'kategori' => 'Berita',
+            'status' => 'published',
+            'format_isi' => 'html',
+            'isi' => '<h2>Subjudul</h2><p><strong>Tebal</strong> <em>Miring</em> <u>Garis bawah</u>'
+                . ' <s>Coret</s> <a href="/tim/3">Nama Tim</a> <a href="/pertandingan/7">Laga</a></p>'
+                . '<ul><li>Tim A<ul><li>Tim B</li></ul></li></ul>'
+                . '<blockquote>Kutipan</blockquote><pre>Kode</pre>'
+                . '<p onclick="invalid()">Aman <a href="javascript:invalid()">Tautan</a></p>'
+                . '<script>invalid()</script><img src="https://example.org/foto.jpg" alt="Foto laga">'
+                . '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">'
+                . '<p style="text-align: center; color: rgb(120, 0, 0); position: fixed; background-image: url(https://example.org/asset)">Teks berwarna</p>'
+                . '<table><tbody><tr><td colspan="2">Tim juara</td></tr></tbody></table><hr>',
+        ];
+        $this->actingAs($this->createAdmin());
+        $preview = $this->post('/admin/berita/pratinjau', $input)->assertOk();
+        $this->assertDatabaseCount('beritas', 0);
+        $this->post('/admin/berita', $input)->assertRedirect(route('admin.berita.index'));
+        $berita = Berita::firstOrFail();
+        $article = $this->get('/berita/' . $berita->slug)->assertOk();
+
+        foreach ([$preview, $article] as $response) {
+            $response->assertSee('<h2>Subjudul</h2>', false)
+                ->assertSee('<strong>Tebal</strong>', false)
+                ->assertSee('<em>Miring</em>', false)
+                ->assertSee('<u>Garis bawah</u>', false)
+                ->assertSee('href="/tim/3">Nama Tim</a>', false)
+                ->assertSee('href="/pertandingan/7">Laga</a>', false)
+                ->assertSee('<ul><li>Tim A<ul><li>Tim B</li></ul></li></ul>', false)
+                ->assertSee('<pre>Kode</pre>', false)
+                ->assertDontSee('invalid()')
+                ->assertSee('src="https://example.org/foto.jpg" alt="Foto laga" loading="lazy"', false)
+                ->assertSee('<p style="text-align: center; color: rgb(120, 0, 0)">Teks berwarna</p>', false)
+                ->assertSee('<td colspan="2">Tim juara</td>', false)
+                ->assertDontSee('background-image: url(https://example.org/asset)', false)
+                ->assertDontSee('src="data:image/gif', false);
+        }
+
+        $this->assertSame('html', $berita->format_isi);
+        $this->assertStringNotContainsString('invalid()', $berita->isi);
+        $this->assertStringStartsWith('Subjudul Tebal Miring Garis bawah', $berita->excerpt);
+        $this->get(route('admin.berita.edit', $berita))->assertOk()
+            ->assertSee('id="berita-isi"', false)
+            ->assertSee('name="format_isi" value="html"', false);
+        $this->put(route('admin.berita.update', $berita), array_replace($input, ['isi' => '<p><br></p>']))
+            ->assertSessionHasErrors('isi');
+    }
+
+    public function test_inline_images_require_admin_and_a_supported_image(): void
+    {
+        $route = route('admin.berita.media');
+        $this->post($route)->assertRedirect('/login');
+        $this->actingAs($this->createAdmin())->postJson($route, [
+            'file-0' => UploadedFile::fake()->create('dokumen.txt', 10, 'text/plain'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('file-0');
+
+        $response = $this->post($route, ['file-0' => UploadedFile::fake()->image('foto-laga.png', 30, 30)]);
+        $response->assertOk()->assertJsonStructure(['result' => [['url', 'name', 'size']]]);
+        $url = $response->json('result.0.url');
+        $this->assertStringStartsWith('/uploads/berita/media/inline_', $url);
+        $path = public_path(ltrim($url, '/'));
+        try {
+            $this->assertFileExists($path);
+            $this->post(route('admin.berita.store'), [
+                'judul' => 'Foto Laga',
+                'kategori' => 'Liputan',
+                'isi' => '<p><img src="' . $url . '" alt="Foto laga"></p>',
+                'format_isi' => 'html',
+                'status' => 'published',
+            ])->assertRedirect(route('admin.berita.index'));
+            $this->get('/berita/foto-laga')->assertOk()->assertSee($url, false);
+        } finally {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
     public function test_multi_emoji_reactions_switch_toggle_and_reject_invalid_reaction(): void
     {
         $admin = $this->createAdmin();
         $liga = Liga::current();
-
-        // Pastikan zona paste/drop screenshot tersedia di halaman admin berita
-        $this->actingAs($admin)->get('/admin/berita')
-            ->assertStatus(200)
-            ->assertSee('id="createBeritaPasteZone"', false)
-            ->assertSee('id="editBeritaPasteZone"', false);
 
         $berita = Berita::create([
             'liga_id' => $liga->id,

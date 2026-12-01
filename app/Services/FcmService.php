@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Berita;
 use App\Models\FcmToken;
+use App\Models\Liga;
 use App\Models\Pertandingan;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -214,7 +216,15 @@ class FcmService
         ]);
     }
 
-    private function dispatchToTokens(Collection $tokens, string $type, string $title, string $body, string $url, array $extraData = []): array
+    private function dispatchToTokens(
+        Collection $tokens,
+        string $type,
+        string $title,
+        string $body,
+        string $url,
+        array $extraData = [],
+        ?int $ttl = null,
+    ): array
     {
         if ($tokens->isEmpty()) {
             return ['sent' => 0, 'failed' => 0, 'removed' => 0, 'skipped' => false];
@@ -253,6 +263,9 @@ class FcmService
                 'Urgency' => 'high',
             ],
         ];
+        if ($ttl !== null) {
+            $webpush['headers']['TTL'] = (string) $ttl;
+        }
         if (str_starts_with($url, 'https://')) {
             $webpush['fcm_options'] = ['link' => $url];
         }
@@ -302,7 +315,7 @@ class FcmService
     {
         $match->loadMissing(['homeTeam', 'awayTeam']);
 
-        if (!in_array($match->status, ['berlangsung', 'selesai'], true)) {
+        if (!in_array($match->status, ['berlangsung', 'selesai'], true) || !$this->isServerReady()) {
             return ['sent' => 0, 'failed' => 0, 'removed' => 0, 'skipped' => true];
         }
 
@@ -313,11 +326,90 @@ class FcmService
             . ($match->lokasi ? " ({$match->lokasi})" : '');
         $url = route('pertandingan.detail', $match->id, false);
 
-        return $this->sendToSubscribers('skor', $title, $body, $url, [
+        return $this->dispatchToTokens($this->scoreSubscribers($match, includeGeneral: true), 'skor', $title, $body, $url, [
             'pertandingan_id' => (string) $match->id,
             'status' => (string) $match->status,
             'tag' => 'dambatu-skor-' . $match->id . '-' . $match->skor_home . '-' . $match->skor_away . '-' . $match->status,
         ]);
+    }
+
+    private function scoreSubscribers(Pertandingan $match, bool $includeGeneral): Collection
+    {
+        return FcmToken::where('notify_skor', true)
+            ->where(function ($query) use ($match, $includeGeneral) {
+                $query->whereJsonContains('favorite_team_ids', (int) $match->tim_home)
+                    ->orWhereJsonContains('favorite_team_ids', (int) $match->tim_away);
+                if ($includeGeneral) {
+                    $query->orWhereNull('favorite_team_ids');
+                }
+            })
+            ->get(['id', 'token']);
+    }
+
+    public function dispatchDueTeamReminders(): int
+    {
+        if (!$this->isServerReady() || !FcmToken::where('notify_skor', true)->whereNotNull('favorite_team_ids')->exists()) {
+            return 0;
+        }
+
+        $liga = Liga::current();
+        if ($liga->status === 'draft') {
+            return 0;
+        }
+
+        $now = now();
+        $until = $now->copy()->addMinutes(30);
+        $matches = $liga->pertandingans()
+            ->where('status', 'belum_main')
+            ->whereBetween('tanggal', [$now->toDateString(), $until->toDateString()])
+            ->whereNotNull('waktu')
+            ->with(['homeTeam', 'awayTeam'])
+            ->get();
+
+        $dispatched = 0;
+        foreach ($matches as $match) {
+            $kickoff = Carbon::parse($match->tanggal->toDateString() . ' ' . $match->waktu);
+            $slot = $kickoff->toDateTimeString();
+            if ($kickoff->lte($now) || $kickoff->gt($until) || $match->reminder_for === $slot) {
+                continue;
+            }
+
+            $tokens = $this->scoreSubscribers($match, includeGeneral: false);
+            if ($tokens->isEmpty()) {
+                continue;
+            }
+
+            $claimed = Pertandingan::whereKey($match->id)
+                ->where('status', 'belum_main')
+                ->where('tanggal', $match->tanggal->toDateString())
+                ->where('waktu', $match->waktu)
+                ->where(fn ($query) => $query->whereNull('reminder_for')->orWhere('reminder_for', '!=', $slot))
+                ->toBase()
+                ->update(['reminder_for' => $slot]);
+
+            if (!$claimed) {
+                continue;
+            }
+
+            $home = $match->homeTeam?->nama_tim ?? ('Tim #' . $match->tim_home);
+            $away = $match->awayTeam?->nama_tim ?? ('Tim #' . $match->tim_away);
+            $result = $this->dispatchToTokens(
+                $tokens,
+                'pengingat',
+                'Pertandingan tim favorit segera mulai',
+                "{$home} vs {$away} - {$kickoff->format('H:i')} WIB",
+                route('pertandingan.detail', $match->id, false),
+                ['tag' => 'dambatu-pengingat-' . $match->id],
+                ttl: max(0, $kickoff->getTimestamp() - now()->getTimestamp()),
+            );
+            if ($result['sent'] === 0 && $result['failed'] > 0) {
+                Pertandingan::whereKey($match->id)->where('reminder_for', $slot)->toBase()->update(['reminder_for' => null]);
+                continue;
+            }
+            $dispatched++;
+        }
+
+        return $dispatched;
     }
 
     public function notifyBeritaPublished(Berita $berita): array

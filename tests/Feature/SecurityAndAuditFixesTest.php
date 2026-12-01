@@ -280,6 +280,13 @@ class SecurityAndAuditFixesTest extends TestCase
                     'views_count' => 12,
                     'likes_count' => 3,
                 ],
+                [
+                    'judul' => 'Berita Visual Backup',
+                    'slug' => 'berita-visual-backup',
+                    'isi' => '<p><u>Isi visual</u></p>',
+                    'format_isi' => 'html',
+                    'status' => 'published',
+                ],
             ],
         ], JSON_THROW_ON_ERROR);
 
@@ -301,6 +308,9 @@ class SecurityAndAuditFixesTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', (string) $row->notified_at);
         $this->assertStringNotContainsString('T', (string) $row->published_at);
         $this->assertStringNotContainsString('Z', (string) $row->published_at);
+        $this->assertNull($row->format_isi);
+        $this->assertDatabaseHas('beritas', ['slug' => 'berita-visual-backup', 'format_isi' => 'html']);
+        $this->get('/berita/berita-visual-backup')->assertOk()->assertSee('<u>Isi visual</u>', false);
 
         $matchRow = \Illuminate\Support\Facades\DB::table('pertandingans')->where('id', 10)->first();
         $this->assertNotNull($matchRow);

@@ -37,14 +37,24 @@
                 </div>
             </div>
         </div>
-        @if ($stats)
-            <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <button id="ikuti-tim" type="button" data-tim="{{ $tim->id }}" aria-pressed="false"
+                class="min-h-11 rounded-xl border border-indigo-200 px-3.5 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:text-indigo-300">
+                <i class="bi bi-star" aria-hidden="true"></i> <span>Ikuti Tim</span>
+            </button>
+            <a href="{{ route('jadwal.pdf', ['tim' => $tim->id, 'download' => 1]) }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200">
+                <i class="bi bi-download" aria-hidden="true"></i> Unduh Jadwal Tim
+            </a>
+            @if ($stats)
                 <span class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 shadow-2xs">
                     Peringkat #{{ $stats['pos'] }} Klasemen
                 </span>
-            </div>
-        @endif
+            @endif
+        </div>
     </div>
+    <p id="ikuti-tim-status" class="mt-3 text-xs text-slate-600 dark:text-slate-300" aria-live="polite">
+        Aktifkan notifikasi situs untuk menerima pengingat dan skor tim yang diikuti.
+    </p>
 
     @if ($stats)
         <!-- Team Stats Grid -->
@@ -102,4 +112,51 @@
     </div>
     @include('partials.match_table', ['matches' => $teamMatches, 'tampilTanggal' => true])
 </div>
+@endsection
+
+@section('scripts')
+<script>
+(() => {
+    const button = document.getElementById('ikuti-tim');
+    const status = document.getElementById('ikuti-tim-status');
+    const key = 'dambatu_favorite_teams';
+    const teamId = Number(button.dataset.tim);
+    const readTeams = () => JSON.parse(localStorage.getItem(key) || '[]');
+
+    function render() {
+        const following = readTeams().includes(teamId);
+        button.setAttribute('aria-pressed', String(following));
+        button.querySelector('i').className = following ? 'bi bi-star-fill' : 'bi bi-star';
+        button.querySelector('span').textContent = following ? 'Diikuti' : 'Ikuti Tim';
+    }
+
+    render();
+    window.addEventListener('storage', (event) => {
+        if (event.key === key) render();
+    });
+    button.addEventListener('click', async () => {
+        const teams = readTeams();
+        const following = teams.includes(teamId);
+        if (!following && teams.length >= 100) {
+            status.textContent = 'Maksimal 100 tim dapat diikuti di browser ini.';
+            return;
+        }
+        const next = following ? teams.filter(id => id !== teamId) : [...teams, teamId];
+        localStorage.setItem(key, JSON.stringify(next));
+        localStorage.setItem('dambatu_favorite_teams_pending', '1');
+        render();
+        button.disabled = true;
+        try {
+            const synced = await window.syncDambatuTeamNotifications?.();
+            status.textContent = synced
+                ? (next.length ? 'Preferensi notifikasi tim tersimpan.' : 'Notifikasi skor semua tim kembali aktif.')
+                : 'Pilihan tersimpan di browser ini. Aktifkan notifikasi situs untuk menerima pengingat dan skor.';
+        } catch {
+            status.textContent = 'Pilihan tersimpan di browser ini. Sinkronisasi notifikasi akan dicoba lagi.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+})();
+</script>
 @endsection

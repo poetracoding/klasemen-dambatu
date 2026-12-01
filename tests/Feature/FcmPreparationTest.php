@@ -341,6 +341,59 @@ class FcmPreparationTest extends TestCase
         Http::assertSentCount(5); // 1 OAuth + 4 FCM messages:send
     }
 
+    public function test_team_reminders_and_score_updates_go_to_the_right_subscribers(): void
+    {
+        $this->travelTo(now()->setTime(19, 0));
+        $liga = Liga::current();
+        $liga->update(['status' => 'berlangsung']);
+        $teams = collect(['Tim A', 'Tim B', 'Tim Lain'])->map(fn ($name) => Tim::create([
+            'liga_id' => $liga->id, 'nama_tim' => $name, 'pemain1' => 'Satu', 'pemain2' => 'Dua', 'status' => 1,
+        ]));
+
+        $following = str_repeat('f', 30);
+        $unrelated = str_repeat('u', 30);
+        $general = str_repeat('g', 30);
+        $subscribe = route('fcm.subscribe');
+        $this->postJson($subscribe, ['token' => $following, 'favorite_team_ids' => [$teams[0]->id, $teams[1]->id]])->assertOk();
+        $this->postJson($subscribe, ['token' => $following])->assertOk();
+        $this->postJson($subscribe, ['token' => $unrelated, 'favorite_team_ids' => [$teams[2]->id]])->assertOk();
+        $this->postJson($subscribe, ['token' => $general])->assertOk();
+
+        $match = Pertandingan::create([
+            'liga_id' => $liga->id,
+            'ronde' => 1,
+            'nomor_pertandingan' => 1,
+            'tanggal' => now()->toDateString(),
+            'waktu' => '19:30:00',
+            'tim_home' => $teams[0]->id,
+            'tim_away' => $teams[1]->id,
+            'status' => 'belum_main',
+        ]);
+
+        $fcm = \Mockery::mock(FcmService::class)->makePartial();
+        $fcm->shouldReceive('isServerReady')->andReturn(true);
+        $fcm->shouldReceive('loadServiceAccount')->andReturn(['project_id' => 'dambatu-test']);
+        $fcm->shouldReceive('getAccessToken')->andReturn('test-token');
+        $this->instance(FcmService::class, $fcm);
+
+        Http::fake(['https://fcm.googleapis.com/*' => Http::response(['name' => 'sent'])]);
+        $this->artisan('tim:notify-upcoming')->expectsOutputToContain('1 pertandingan')->assertSuccessful();
+        $this->artisan('tim:notify-upcoming')->expectsOutputToContain('0 pertandingan')->assertSuccessful();
+
+        $match->update(['status' => 'selesai', 'skor_home' => 12, 'skor_away' => 8]);
+        $this->assertSame(2, $fcm->notifyScoreUpdate($match)['sent']);
+
+        $messages = Http::recorded()->map(fn ($pair) => [
+            $pair[0]['message']['token'],
+            $pair[0]['message']['data']['type'],
+        ])->all();
+        $this->assertSame([[$following, 'pengingat'], [$following, 'skor'], [$general, 'skor']], $messages);
+        $this->assertSame('1800', Http::recorded()->first()[0]['message']['webpush']['headers']['TTL']);
+
+        $this->postJson($subscribe, ['token' => $following, 'favorite_team_ids' => []])->assertOk();
+        $this->assertNull(FcmToken::where('token', $following)->firstOrFail()->favorite_team_ids);
+    }
+
     public function test_admin_can_view_fcm_status_and_send_test_fcm_notification(): void
     {
         // Guest tidak boleh mengakses route test FCM

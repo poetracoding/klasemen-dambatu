@@ -149,7 +149,10 @@ class HomeController extends Controller
         foreach ($trenList as $t) {
             $trendMap[$t['id']] = $t;
         }
-        return view('klasemen', compact('liga', 'kl', 'trendMap'));
+        $totalMatch = Pertandingan::where('liga_id', $liga->id)->count();
+        $totalSelesai = Pertandingan::where('liga_id', $liga->id)->where('status', 'selesai')->count();
+
+        return view('klasemen', compact('liga', 'kl', 'trendMap', 'totalMatch', 'totalSelesai'));
     }
 
     public function history(Request $request)

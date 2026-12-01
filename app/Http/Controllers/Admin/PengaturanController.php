@@ -499,6 +499,7 @@ class PengaturanController extends Controller
                             'kategori' => $br['kategori'] ?? 'Berita',
                             'ringkasan' => $br['ringkasan'] ?? null,
                             'isi' => $br['isi'] ?? '',
+                            'format_isi' => ($br['format_isi'] ?? null) === 'html' ? 'html' : null,
                             'gambar' => $br['gambar'] ?? null,
                             'status' => $br['status'] ?? 'draft',
                             'published_at' => $this->normalizeDateTime($br['published_at'] ?? null),

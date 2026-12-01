@@ -21,6 +21,12 @@
         <a href="{{ route('klasemen.pdf', ['download' => 1]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition-colors print:hidden" title="Unduh berkas PDF">
             <i class="bi bi-file-earmark-arrow-down"></i> Unduh PDF
         </a>
+        @if (!empty($klasemen))
+            <button id="unduh-klasemen-png" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-700/70 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 shadow-xs transition-colors cursor-pointer print:hidden" title="Unduh gambar klasemen dalam format PNG">
+                <i class="bi bi-image" aria-hidden="true"></i> Unduh PNG
+            </button>
+            <span id="unduh-klasemen-status" role="status" class="text-xs font-medium text-slate-600 dark:text-slate-300 print:hidden"></span>
+        @endif
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-xs">
             <i class="bi bi-info-circle text-indigo-500"></i>
             <span>3 Poin Menang &middot; 0 Kalah</span>
@@ -185,5 +191,11 @@
             </ol>
         </div>
     </div>
+@endif
+@endsection
+
+@section('scripts')
+@if (!empty($klasemen))
+    @include('partials.klasemen_png_download')
 @endif
 @endsection

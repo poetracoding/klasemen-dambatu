@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Berita;
 use App\Models\Liga;
+use App\Models\Pertandingan;
+use App\Models\Tim;
 use App\Services\FcmService;
+use App\Support\BeritaMarkup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class BeritaController extends Controller
 {
@@ -23,9 +27,89 @@ class BeritaController extends Controller
         return view('admin.berita', compact('liga', 'beritas'));
     }
 
+    public function create()
+    {
+        return $this->form(new Berita);
+    }
+
+    public function uploadInlineImage(Request $request)
+    {
+        $validated = $request->validate([
+            'file-0' => 'required|file|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $file = $validated['file-0'];
+        $size = $file->getSize();
+        $path = $this->storeUploadedImage($file, 'berita/media', 'inline_');
+
+        return response()->json([
+            'result' => [[
+                'url' => parse_url(asset($path), PHP_URL_PATH),
+                'name' => basename($path),
+                'size' => $size,
+            ]],
+        ]);
+    }
+
+    public function edit(Berita $berita)
+    {
+        return $this->form($berita);
+    }
+
+    private function form(Berita $berita)
+    {
+        $liga = Liga::current();
+        $tims = Tim::where('liga_id', $liga->id)->orderBy('nama_tim')->get();
+        $matches = Pertandingan::where('liga_id', $liga->id)
+            ->with(['homeTeam', 'awayTeam'])
+            ->orderBy('nomor_pertandingan')
+            ->get();
+
+        return view('admin.berita_form', compact('liga', 'berita', 'tims', 'matches'));
+    }
+
+    public function preview(Request $request, ?Berita $berita = null)
+    {
+        $validated = $request->validate([
+            'judul' => 'nullable|string|max:180',
+            'kategori' => ['nullable', Rule::in(Berita::KATEGORI_LIST)],
+            'ringkasan' => 'nullable|string|max:300',
+            'isi' => $this->bodyRules($request, 'nullable'),
+            'format_isi' => 'nullable|in:html',
+            'published_at' => 'nullable|date',
+            'gambar' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        $liga = Liga::current();
+        $berita ??= new Berita;
+        $coverUrl = $berita->gambar_url;
+        if ($file = $request->file('gambar')) {
+            $coverUrl = 'data:' . $file->getMimeType() . ';base64,' . base64_encode($file->get());
+        }
+
+        $berita->fill([
+            'judul' => $validated['judul'] ?? 'Judul berita',
+            'kategori' => $validated['kategori'] ?? Berita::KATEGORI_LIST[0],
+            'ringkasan' => $validated['ringkasan'] ?? null,
+            ...$this->articleBody($validated, required: false),
+            'published_at' => $request->input('status') === 'scheduled'
+                ? ($validated['published_at'] ?? null)
+                : ($berita->published_at ?? now()),
+        ]);
+        $berita->created_at ??= now();
+        if (!$berita->exists) {
+            $berita->setRelation('author', $request->user());
+        }
+
+        return response()->view('admin.berita_preview', compact('liga', 'berita', 'coverUrl'))
+            ->header('Cache-Control', 'private, no-store')
+            ->header('X-Robots-Tag', 'noindex');
+    }
+
     public function store(Request $request)
     {
         $validated = $this->validateBeritaRequest($request);
+        $body = $this->articleBody($validated, required: true);
 
         $liga = Liga::current();
         $gambarPath = null;
@@ -58,7 +142,7 @@ class BeritaController extends Controller
             'slug' => Berita::generateUniqueSlug($judul),
             'kategori' => $validated['kategori'],
             'ringkasan' => isset($validated['ringkasan']) && trim($validated['ringkasan']) !== '' ? trim($validated['ringkasan']) : null,
-            'isi' => trim($validated['isi']),
+            ...$body,
             'gambar' => $gambarPath,
             'status' => $dbStatus,
             'published_at' => $publishedAt,
@@ -66,7 +150,8 @@ class BeritaController extends Controller
 
         $this->dispatchBeritaNotification($berita);
 
-        return back()->with('success', $message);
+        return redirect()->route('admin.berita.index')
+            ->with('success', $message)->with('berita_saved_draft', 'new');
     }
 
     public function update(Request $request, $id)
@@ -74,6 +159,7 @@ class BeritaController extends Controller
         $berita = Berita::findOrFail($id);
 
         $validated = $this->validateBeritaRequest($request);
+        $body = $this->articleBody($validated, required: true);
 
         $gambarPath = $berita->gambar;
         if ($request->hasFile('gambar')) {
@@ -107,7 +193,7 @@ class BeritaController extends Controller
             'slug' => $slug,
             'kategori' => $validated['kategori'],
             'ringkasan' => isset($validated['ringkasan']) && trim($validated['ringkasan']) !== '' ? trim($validated['ringkasan']) : null,
-            'isi' => trim($validated['isi']),
+            ...$body,
             'gambar' => $gambarPath,
             'status' => $dbStatus,
             'published_at' => $publishedAt,
@@ -115,7 +201,8 @@ class BeritaController extends Controller
 
         $this->dispatchBeritaNotification($berita);
 
-        return back()->with('success', 'Berita berhasil diperbarui.');
+        return redirect()->route('admin.berita.index')
+            ->with('success', 'Berita berhasil diperbarui.')->with('berita_saved_draft', (string) $berita->id);
     }
 
     public function toggleStatus($id)
@@ -184,7 +271,8 @@ class BeritaController extends Controller
             'judul' => 'required|string|max:180',
             'kategori' => ['required', 'string', Rule::in(Berita::KATEGORI_LIST)],
             'ringkasan' => 'nullable|string|max:300',
-            'isi' => 'required|string|max:20000',
+            'isi' => $this->bodyRules($request, 'required'),
+            'format_isi' => 'nullable|in:html',
             'status' => ['required', 'string', Rule::in(['published', 'scheduled', 'draft'])],
             'published_at' => [
                 Rule::requiredIf(fn () => $request->input('status') === 'scheduled'),
@@ -200,9 +288,35 @@ class BeritaController extends Controller
         ]);
     }
 
-    private function storeUploadedImage($file): string
+    private function bodyRules(Request $request, string $presence): array
     {
-        $dir = public_path('uploads/berita');
+        return [$presence, 'string', $request->input('format_isi') === 'html' ? 'max:60000' : 'max:20000'];
+    }
+
+    private function articleBody(array $validated, bool $required): array
+    {
+        $format = $validated['format_isi'] ?? null;
+        $body = trim($validated['isi'] ?? '');
+        if ($format === 'html') {
+            $body = BeritaMarkup::sanitizeHtml($body);
+            $text = BeritaMarkup::plainText($body);
+            if ($required && !BeritaMarkup::hasContent($body)) {
+                throw ValidationException::withMessages(['isi' => 'Isi berita wajib diisi.']);
+            }
+            if (mb_strlen($text) > 20000) {
+                throw ValidationException::withMessages(['isi' => 'Isi berita maksimal 20.000 karakter teks.']);
+            }
+        }
+        if (strlen($body) > 65535) {
+            throw ValidationException::withMessages(['isi' => 'Isi berita terlalu panjang. Kurangi teks atau formatnya.']);
+        }
+
+        return ['isi' => $body, 'format_isi' => $format];
+    }
+
+    private function storeUploadedImage($file, string $folder = 'berita', string $prefix = 'berita_'): string
+    {
+        $dir = public_path('uploads/' . $folder);
         if (!is_dir($dir)) {
             @mkdir($dir, 0777, true);
         }
@@ -213,14 +327,14 @@ class BeritaController extends Controller
                 $ext = 'png';
             }
 
-            $filename = 'berita_' . time() . '_' . Str::lower(Str::random(8)) . '.' . $ext;
+            $filename = $prefix . time() . '_' . Str::lower(Str::random(8)) . '.' . $ext;
             $file->move($dir, $filename);
 
-            return 'uploads/berita/' . $filename;
+            return 'uploads/' . $folder . '/' . $filename;
         }
 
         // Fallback ke Laravel public storage jika direktori public/uploads tidak writable
-        $stored = $file->store('berita', 'public');
+        $stored = $file->store($folder, 'public');
         return 'storage/' . $stored;
     }
 

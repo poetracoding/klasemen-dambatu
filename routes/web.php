@@ -62,6 +62,7 @@ Route::post('/pertandingan/{id}/cheer', [HomeController::class, 'cheerMatch'])
 Route::get('/cetak/klasemen', [PdfController::class, 'klasemen'])->name('klasemen.pdf');
 Route::get('/cetak/jadwal', [PdfController::class, 'jadwal'])->name('jadwal.pdf');
 Route::get('/cetak/tim', [PdfController::class, 'tim'])->name('tim.pdf');
+Route::get('/cetak/pertandingan/{id}', [PdfController::class, 'pertandingan'])->whereNumber('id')->name('pertandingan.pdf');
 
 // Live HTML auto-update API endpoint (both paths supported)
 Route::get('/api/check-update', [ApiController::class, 'checkUpdate'])->name('api.check_update');
@@ -122,7 +123,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 
     // Kelola Berita
     Route::get('/berita', [AdminBeritaController::class, 'index'])->name('berita.index');
+    Route::get('/berita/tulis', [AdminBeritaController::class, 'create'])->name('berita.create');
+    Route::get('/berita/{berita}/edit', [AdminBeritaController::class, 'edit'])->name('berita.edit');
+    Route::match(['post', 'put'], '/berita/pratinjau/{berita?}', [AdminBeritaController::class, 'preview'])->name('berita.preview');
     Route::post('/berita', [AdminBeritaController::class, 'store'])->name('berita.store');
+    Route::post('/berita/media', [AdminBeritaController::class, 'uploadInlineImage'])->middleware('throttle:30,1')->name('berita.media');
     Route::put('/berita/{id}', [AdminBeritaController::class, 'update'])->name('berita.update');
     Route::post('/berita/{id}/toggle', [AdminBeritaController::class, 'toggleStatus'])->name('berita.toggle');
     Route::post('/berita/{id}/publish-now', [AdminBeritaController::class, 'publishNow'])->name('berita.publish_now');

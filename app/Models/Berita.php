@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\BeritaMarkup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ class Berita extends Model
         'kategori',
         'ringkasan',
         'isi',
+        'format_isi',
         'gambar',
         'status',
         'published_at',
@@ -55,6 +57,13 @@ class Berita extends Model
         }
 
         return $slug;
+    }
+
+    public function renderBody(): string
+    {
+        return $this->format_isi === 'html'
+            ? BeritaMarkup::sanitizeHtml((string) $this->isi)
+            : BeritaMarkup::toHtml((string) $this->isi);
     }
 
     public function scopePublished(Builder $query): Builder
@@ -95,12 +104,17 @@ class Berita extends Model
         return $this->gambar ? asset($this->gambar) : null;
     }
 
+    public function bodyText(): string
+    {
+        return BeritaMarkup::plainText($this->renderBody());
+    }
+
     public function getExcerptAttribute(): string
     {
         if (!empty($this->ringkasan)) {
             return $this->ringkasan;
         }
-        return Str::limit(strip_tags((string) $this->isi), 140);
+        return Str::limit($this->bodyText(), 140);
     }
 
     public function liga(): BelongsTo

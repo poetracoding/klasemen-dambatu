@@ -75,6 +75,23 @@ class UxGameAndPdfEnhancementsTest extends TestCase
         $res->assertHeader('content-type', 'application/pdf');
     }
 
+    public function test_match_pdf_download_and_result_card_are_available_from_match_detail(): void
+    {
+        [, $team, , $match] = $this->seedLigaWithTwoTeams();
+        $matchUrl = route('pertandingan.detail', $match->id);
+        $pdfUrl = route('pertandingan.pdf', $match->id);
+        $this->get($matchUrl)->assertOk()->assertSee($pdfUrl)->assertSee('Unduh Kartu Hasil');
+        $this->get(route('tim.detail', $team->id))->assertOk()->assertSee('Ikuti Tim')->assertSee('Unduh Jadwal Tim');
+        $download = $this->get($pdfUrl)->assertOk()
+            ->assertDownload('pertandingan-1.pdf')
+            ->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $download->getContent());
+
+        $match->update(['status' => 'belum_main', 'pemenang_id' => null]);
+        $this->get($matchUrl)->assertOk()->assertSee($pdfUrl)->assertDontSee('Unduh Kartu Hasil');
+        $this->get(route('pertandingan.pdf', 999999))->assertNotFound();
+    }
+
     public function test_klasemen_dark_mode_leader_row_and_mobile_bottom_nav_render_cleanly(): void
     {
         $this->seedLigaWithTwoTeams();
@@ -170,5 +187,29 @@ class UxGameAndPdfEnhancementsTest extends TestCase
         $game->assertStatus(200);
         $game->assertSee('role="dialog" aria-modal="true" id="roundEndModal"', false);
         $game->assertSee('role="dialog" aria-modal="true" id="rulesModal"', false);
+    }
+
+    public function test_klasemen_png_download_button_and_script_render_when_standings_exist(): void
+    {
+        // Empty league: button & script should not appear
+        Liga::create([
+            'nama_liga' => 'LIGA KOSONG',
+            'musim' => '2026',
+            'status' => 'berjalan',
+        ]);
+        $emptyRes = $this->get('/klasemen');
+        $emptyRes->assertStatus(200);
+        $emptyRes->assertDontSee('id="unduh-klasemen-png"', false);
+
+        // Seeded league with teams: button, status & export script should appear
+        Liga::query()->delete();
+        $this->seedLigaWithTwoTeams();
+
+        $res = $this->get('/klasemen');
+        $res->assertStatus(200);
+        $res->assertSee('id="unduh-klasemen-png"', false);
+        $res->assertSee('Unduh PNG');
+        $res->assertSee('id="unduh-klasemen-status"', false);
+        $res->assertSee("return 'klasemen-' + leagueSlug + '-' + stamp + '.png';", false);
     }
 }
