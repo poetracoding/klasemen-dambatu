@@ -35,6 +35,7 @@
     const totalSelesai = @js((int) ($totalSelesai ?? 0));
     const updatedLabel = @js($updatedLabel);
     const leagueSlug = @js($leagueSlug);
+    const logoUrl = @js($liga->appIconUrl());
     const rows = @js($pngRows);
 
     function roundRectPath(ctx, x, y, w, h, r) {
@@ -78,6 +79,34 @@
         return width;
     }
 
+    function loadOptionalImage(url) {
+        if (!url) return Promise.resolve(null);
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+    }
+
+    function drawLogoBox(ctx, img, x, y, size, radius) {
+        roundRectPath(ctx, x, y, size, size, radius);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const pad = 8;
+        const maxSide = size - pad * 2;
+        const scale = Math.min(maxSide / (img.naturalWidth || size), maxSide / (img.naturalHeight || size));
+        const dw = Math.max(1, Math.round((img.naturalWidth || size) * scale));
+        const dh = Math.max(1, Math.round((img.naturalHeight || size) * scale));
+        const dx = x + Math.round((size - dw) / 2);
+        const dy = y + Math.round((size - dh) / 2);
+        ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
     function buildFilename() {
         const d = new Date();
         const pad = (n) => String(n).padStart(2, '0');
@@ -85,11 +114,14 @@
         return 'klasemen-' + leagueSlug + '-' + stamp + '.png';
     }
 
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
         if (!rows.length) {
             if (status) status.textContent = 'Klasemen belum tersedia.';
             return;
         }
+
+        button.disabled = true;
+        const logoImg = await loadOptionalImage(logoUrl);
 
         const width = 1200;
         const showChampion = leagueStatus === 'selesai' && rows.length > 0;
@@ -107,6 +139,7 @@
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
+            button.disabled = false;
             if (status) status.textContent = 'Gambar klasemen gagal dibuat.';
             return;
         }
@@ -135,12 +168,17 @@
             drawPill(ctx, width - 44 - progW, 38, progText, 'rgba(16, 185, 129, 0.2)', 'rgba(110, 231, 183, 0.4)', '#a7f3d0', '700 13px system-ui, -apple-system, sans-serif');
         }
 
-        // Title & subtitle
+        // Title & subtitle (+ optional uploaded logo)
+        let titleX = 44;
+        if (logoImg) {
+            drawLogoBox(ctx, logoImg, 44, 82, 72, 16);
+            titleX = 132;
+        }
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = '#ffffff';
         ctx.font = '800 40px system-ui, -apple-system, sans-serif';
-        ctx.fillText(fitText(ctx, String(leagueName).toUpperCase(), width - 88), 44, 122);
+        ctx.fillText(fitText(ctx, String(leagueName).toUpperCase(), width - titleX - 44), titleX, 120);
 
         const subtitleParts = [];
         if (season) subtitleParts.push('Musim ' + season);
@@ -148,7 +186,7 @@
         subtitleParts.push('0 Kalah');
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '600 18px system-ui, -apple-system, sans-serif';
-        ctx.fillText(subtitleParts.join('  ·  '), 44, 158);
+        ctx.fillText(fitText(ctx, subtitleParts.join('  ·  '), width - titleX - 44), titleX, 154);
 
         // Champion banner when league finished
         if (showChampion) {
@@ -370,7 +408,6 @@
         ctx.fillStyle = '#94a3b8';
         ctx.fillText('Diperbarui: ' + updatedLabel, width - 44, footerY);
 
-        button.disabled = true;
         canvas.toBlob((blob) => {
             button.disabled = false;
             if (!blob) {

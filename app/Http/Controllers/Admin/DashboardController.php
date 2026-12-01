@@ -36,8 +36,12 @@ class DashboardController extends Controller
             ->get();
 
         $trenTims = TournamentService::analisisTrenTim($liga);
+        $trendMap = [];
+        foreach ($trenTims as $t) {
+            $trendMap[$t['id']] = $t;
+        }
 
-        return view('admin.dashboard', compact('liga', 'jumlahTim', 'total', 'selesai', 'main', 'belum', 'kl', 'hariIni', 'trenTims'));
+        return view('admin.dashboard', compact('liga', 'jumlahTim', 'total', 'selesai', 'main', 'belum', 'kl', 'hariIni', 'trenTims', 'trendMap'));
     }
 
     public function trenTim()

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Liga;
 use App\Models\Pertandingan;
 use App\Models\Tim;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -211,5 +212,240 @@ class UxGameAndPdfEnhancementsTest extends TestCase
         $res->assertSee('Unduh PNG');
         $res->assertSee('id="unduh-klasemen-status"', false);
         $res->assertSee("return 'klasemen-' + leagueSlug + '-' + stamp + '.png';", false);
+    }
+
+    public function test_match_result_png_uses_input_date_instead_of_scheduled_date(): void
+    {
+        [$liga, , , $match] = $this->seedLigaWithTwoTeams();
+
+        Pertandingan::withoutTimestamps(function () use ($match) {
+            $match->forceFill([
+                'tanggal' => '2027-01-20',
+                'updated_at' => '2026-12-01 15:00:00',
+            ])->save();
+        });
+
+        $appDir = public_path('uploads/app');
+        if (!is_dir($appDir)) {
+            @mkdir($appDir, 0777, true);
+        }
+        $testLogoRel = 'uploads/app/test_logo_png_card.png';
+        $testLogoFull = public_path($testLogoRel);
+        file_put_contents($testLogoFull, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+
+        try {
+            $liga->update(['app_icon' => $testLogoRel]);
+            $expectedLogoUrl = $liga->fresh()->appIconUrl();
+            $this->assertNotNull($expectedLogoUrl);
+
+            $res = $this->get(route('pertandingan.detail', $match->id));
+            $res->assertStatus(200);
+            $res->assertSee('01 Desember 2026');
+            $res->assertDontSee('20 Januari 2027');
+            $res->assertSee('#0f172a', false);
+            $res->assertSee('#4f46e5', false);
+            $res->assertSee('#f59e0b', false);
+            $res->assertSee('#312e81', false);
+            $res->assertSee('TANGGAL PERTANDINGAN (INPUT APLIKASI)');
+            $res->assertSee('Tanggal pencatatan hasil real pertandingan di aplikasi');
+            $res->assertSee($expectedLogoUrl, false);
+
+            $klasemenRes = $this->get('/klasemen');
+            $klasemenRes->assertStatus(200);
+            $klasemenRes->assertSee($expectedLogoUrl, false);
+        } finally {
+            @unlink($testLogoFull);
+        }
+    }
+
+    public function test_admin_panel_provides_klasemen_and_match_result_png_downloads(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin',
+            'username' => 'admin',
+            'email' => 'admin@test.local',
+            'password' => bcrypt('password'),
+        ]);
+
+        [, $t1, , $match] = $this->seedLigaWithTwoTeams();
+
+        Pertandingan::withoutTimestamps(function () use ($match) {
+            $match->forceFill([
+                'tanggal' => now()->toDateString(),
+                'updated_at' => '2026-12-01 16:00:00',
+            ])->save();
+        });
+
+        // Admin Dashboard: klasemen PNG & PDF + match result PNG & PDF
+        $dash = $this->actingAs($admin)->get('/admin');
+        $dash->assertStatus(200);
+        $dash->assertSee('id="unduh-klasemen-png"', false);
+        $dash->assertSee(route('klasemen.pdf', ['download' => 1]), false);
+        $dash->assertSee('data-download-match-png', false);
+        $dash->assertSee('01 Desember 2026');
+
+        // Admin Input Hasil (filter selesai): klasemen PNG & match result PNG
+        $list = $this->actingAs($admin)->get('/admin/pertandingan?f=selesai');
+        $list->assertStatus(200);
+        $list->assertSee('id="unduh-klasemen-png"', false);
+        $list->assertSee('data-download-match-png', false);
+        $list->assertSee('01 Desember 2026');
+
+        // Saving a finished match flashes quick-download card
+        $saveRes = $this->actingAs($admin)->followingRedirects()->post(route('admin.pertandingan.simpan', $match->id), [
+            'status' => 'selesai',
+            'skor_home' => 31,
+            'skor_away' => 20,
+            'pemenang_id' => $t1->id,
+        ]);
+        $saveRes->assertStatus(200);
+        $saveRes->assertSee('Unduh Kartu Hasil PNG');
+        $saveRes->assertSee('data-download-match-png', false);
+
+        // Admin Report: per-row match result PNG & PDF
+        $report = $this->actingAs($admin)->get('/admin/pengaturan/report?periode=harian&tanggal=2026-12-01');
+        $report->assertStatus(200);
+        $report->assertSee('data-download-match-png', false);
+        $report->assertSee(route('pertandingan.pdf', $match->id), false);
+    }
+
+    public function test_admin_can_download_unfinished_matches_pdf_with_max_matches_filter(): void
+    {
+        // Guest cannot access admin PDF route
+        $this->get('/admin/pertandingan/belum-main/pdf')->assertRedirect('/login');
+
+        $admin = User::create([
+            'name' => 'Admin',
+            'username' => 'admin',
+            'email' => 'admin@test.local',
+            'password' => bcrypt('password'),
+        ]);
+
+        [$liga, $tA, $tB] = $this->seedLigaWithTwoTeams(); // tA vs tB selesai -> tA MP=1, tB MP=1
+
+        $tC = Tim::create([
+            'liga_id' => $liga->id,
+            'nama_tim' => 'TIM NOL MAIN',
+            'pemain1' => 'Budi',
+            'pemain2' => 'Cici',
+            'status' => 1,
+        ]);
+
+        $tD = Tim::create([
+            'liga_id' => $liga->id,
+            'nama_tim' => 'TIM SATU MAIN',
+            'pemain1' => 'Dedi',
+            'pemain2' => 'Eka',
+            'status' => 1,
+        ]);
+
+        // Match 2: tB vs tD selesai -> tB MP=2, tD MP=1
+        Pertandingan::create([
+            'liga_id' => $liga->id,
+            'ronde' => 2,
+            'nomor_pertandingan' => 2,
+            'tanggal' => now()->toDateString(),
+            'waktu' => '18:00:00',
+            'lokasi' => 'Meja 2',
+            'tim_home' => $tB->id,
+            'tim_away' => $tD->id,
+            'skor_home' => 30,
+            'skor_away' => 25,
+            'pemenang_id' => $tB->id,
+            'status' => 'selesai',
+        ]);
+
+        // Unfinished match 3: tA (MP=1) vs tC (MP=0) -> excluded in default mode=both for max_main=1, included in mode=any
+        $mAC = Pertandingan::create([
+            'liga_id' => $liga->id,
+            'ronde' => 3,
+            'nomor_pertandingan' => 3,
+            'tanggal' => now()->addDay()->toDateString(),
+            'waktu' => '19:00:00',
+            'lokasi' => 'Meja 1',
+            'tim_home' => $tA->id,
+            'tim_away' => $tC->id,
+            'status' => 'belum_main',
+        ]);
+
+        $tE = Tim::create([
+            'liga_id' => $liga->id,
+            'nama_tim' => 'TIM NOL MAIN DUA',
+            'pemain1' => 'Fajar',
+            'pemain2' => 'Gani',
+            'status' => 1,
+        ]);
+
+        // Unfinished match 4: tC (MP=0) vs tE (MP=0) -> both MP < 1, included in default mode=both!
+        $mCE = Pertandingan::create([
+            'liga_id' => $liga->id,
+            'ronde' => 4,
+            'nomor_pertandingan' => 4,
+            'tanggal' => now()->addDays(2)->toDateString(),
+            'waktu' => '20:00:00',
+            'lokasi' => 'Meja 3',
+            'tim_home' => $tC->id,
+            'tim_away' => $tE->id,
+            'status' => 'belum_main',
+        ]);
+
+        // UI card & filter inputs exist on /admin/pertandingan
+        $page = $this->actingAs($admin)->get('/admin/pertandingan');
+        $page->assertStatus(200);
+        $page->assertSee('id="unduh-belum-main"', false);
+        $page->assertSee('name="max_main"', false);
+        $page->assertSee('<option value="both" selected>', false);
+
+        // Default (no explicit mode) -> mode=both: only matches where BOTH teams have MP < 1 (mCE only, not mAC)
+        $resDefault = $this->actingAs($admin)->get('/admin/pertandingan/belum-main/pdf?max_main=1&download=1');
+        $resDefault->assertStatus(200);
+        $this->assertEquals('application/pdf', $resDefault->headers->get('content-type'));
+        $disposition = (string) $resDefault->headers->get('content-disposition');
+        $this->assertStringContainsString('attachment;', $disposition);
+        $this->assertStringContainsString('dibawah-1', $disposition);
+        $this->assertStringStartsWith('%PDF', $resDefault->getContent());
+
+        // Inspect rendered view contents for default mode=both
+        $klasemen = \App\Services\TournamentService::hitungKlasemen($liga);
+        $mpByTeam = collect($klasemen)->mapWithKeys(fn ($r) => [(int) $r['id'] => (int) $r['mp']])->all();
+        $htmlBoth = view('pdf.pertandingan_belum_main', [
+            'liga' => $liga,
+            'maxMain' => 1,
+            'mode' => 'both',
+            'timId' => 0,
+            'selectedTeam' => null,
+            'matches' => collect([$mCE->load(['homeTeam', 'awayTeam'])]),
+            'teamSummary' => collect([[
+                'id' => $tC->id,
+                'pos' => 4,
+                'nama_tim' => $tC->nama_tim,
+                'pemain1' => $tC->pemain1,
+                'pemain2' => $tC->pemain2,
+                'mp' => 0,
+                'sisa' => 2,
+                'kurang' => 1,
+            ], [
+                'id' => $tE->id,
+                'pos' => 5,
+                'nama_tim' => $tE->nama_tim,
+                'pemain1' => $tE->pemain1,
+                'pemain2' => $tE->pemain2,
+                'mp' => 0,
+                'sisa' => 1,
+                'kurang' => 1,
+            ]]),
+            'mpByTeam' => $mpByTeam,
+            'totalBelumLiga' => 2,
+            'logoDataUri' => null,
+        ])->render();
+        $this->assertStringContainsString('TIM NOL MAIN', $htmlBoth);
+        $this->assertStringContainsString('TIM NOL MAIN DUA', $htmlBoth);
+        $this->assertStringNotContainsString('TIM SATU MAIN', $htmlBoth);
+        $this->assertStringContainsString('Hanya Antar Tim di Bawah Batas (Kedua Tim)', $htmlBoth);
+
+        // Explicit mode=any also works cleanly
+        $resAny = $this->actingAs($admin)->get('/admin/pertandingan/belum-main/pdf?max_main=1&mode=any');
+        $resAny->assertStatus(200);
+        $this->assertEquals('application/pdf', $resAny->headers->get('content-type'));
     }
 }

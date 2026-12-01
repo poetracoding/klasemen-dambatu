@@ -112,6 +112,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 
     // Input Hasil & Skor Pertandingan
     Route::get('/pertandingan', [PertandinganController::class, 'index'])->name('pertandingan.index');
+    Route::get('/pertandingan/belum-main/pdf', [PertandinganController::class, 'pdfBelumMain'])->name('pertandingan.belum_main.pdf');
     Route::post('/pertandingan/{id}', [PertandinganController::class, 'simpanHasil'])->name('pertandingan.simpan');
 
     // Poster Informasi

@@ -118,11 +118,14 @@
 <!-- 2 Columns: Today's Matches & Standings Preview -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
     <div class="lg:col-span-7 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
                 <i class="bi bi-calendar-event text-indigo-500"></i> Pertandingan Hari Ini
             </h2>
-            <span class="text-xs text-slate-400">{{ \App\Services\TournamentService::tglId(date('Y-m-d')) }}</span>
+            <div class="flex items-center gap-3">
+                <span id="admin-match-png-status" role="status" class="text-xs font-medium text-emerald-600 dark:text-emerald-400"></span>
+                <span class="text-xs text-slate-400">{{ \App\Services\TournamentService::tglId(date('Y-m-d')) }}</span>
+            </div>
         </div>
 
         @if ($jadwalHariIni->isEmpty())
@@ -179,9 +182,34 @@
                                     {!! \App\Services\TournamentService::badgeStatus($m->status) !!}
                                 </td>
                                 <td class="py-3 px-3 text-right whitespace-nowrap">
-                                    <a href="{{ route('admin.pertandingan.index', ['tanggal' => $m->tanggal]) }}#m{{ $m->id }}" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-                                        Input <i class="bi bi-pencil-square"></i>
-                                    </a>
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        @if ($m->status === 'selesai')
+                                            <button type="button" data-download-match-png
+                                                data-league="{{ $liga->nama_liga }}"
+                                                data-home="{{ $m->homeTeam->nama_tim ?? ('Tim #' . $m->tim_home) }}"
+                                                data-away="{{ $m->awayTeam->nama_tim ?? ('Tim #' . $m->tim_away) }}"
+                                                data-home-players="{{ \App\Services\TournamentService::pemainLabel($m->homeTeam?->pemain1, $m->homeTeam?->pemain2, false) }}"
+                                                data-away-players="{{ \App\Services\TournamentService::pemainLabel($m->awayTeam?->pemain1, $m->awayTeam?->pemain2, false) }}"
+                                                data-score="{{ (int) $m->skor_home . ' - ' . (int) $m->skor_away }}"
+                                                data-match-number="{{ (int) $m->nomor_pertandingan }}"
+                                                data-round="{{ (int) $m->ronde }}"
+                                                data-lokasi="{{ $m->lokasi ?? '' }}"
+                                                data-date="{{ ($m->updated_at ?? $m->tanggal)?->locale('id')->translatedFormat('d F Y') }}"
+                                                data-input-time="{{ $m->updated_at ? $m->updated_at->format('H:i') . ' WIB' : '' }}"
+                                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
+                                                title="Unduh Kartu Hasil PNG">
+                                                <i class="bi bi-image" aria-hidden="true"></i> PNG
+                                            </button>
+                                            <a href="{{ route('pertandingan.pdf', $m->id) }}"
+                                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors"
+                                                title="Unduh Detail PDF">
+                                                <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> PDF
+                                            </a>
+                                        @endif
+                                        <a href="{{ route('admin.pertandingan.index', ['tanggal' => $m->tanggal]) }}#m{{ $m->id }}" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 ml-1">
+                                            Input <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -193,19 +221,27 @@
 
     <!-- Standings Preview -->
     <div class="lg:col-span-5 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
                 <i class="bi bi-list-ol text-indigo-500"></i> Top 5 Klasemen
             </h2>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('klasemen.pdf') }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-600 hover:text-indigo-600 flex items-center gap-1" title="Cetak PDF Klasemen">
-                    <i class="bi bi-printer"></i> PDF
-                </a>
-                <a href="{{ route('klasemen') }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline">
+            <div class="flex flex-wrap items-center gap-2">
+                @if (!empty($klasemen))
+                    <button id="unduh-klasemen-png" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer" title="Unduh Klasemen PNG">
+                        <i class="bi bi-image" aria-hidden="true"></i> PNG
+                    </button>
+                    <a href="{{ route('klasemen.pdf', ['download' => 1]) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors" title="Unduh PDF Klasemen">
+                        <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> PDF
+                    </a>
+                @endif
+                <a href="{{ route('klasemen') }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline ml-1">
                     Buka Publik &rarr;
                 </a>
             </div>
         </div>
+        @if (!empty($klasemen))
+            <span id="unduh-klasemen-status" role="status" class="block text-right text-xs font-medium text-emerald-600 dark:text-emerald-400"></span>
+        @endif
 
         @if (empty($klasemen))
             <div class="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
@@ -317,4 +353,11 @@
         </div>
     </div>
 @endif
+@endsection
+
+@section('scripts')
+@if (!empty($klasemen))
+    @include('partials.klasemen_png_download')
+@endif
+@include('partials.match_result_download')
 @endsection

@@ -30,6 +30,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <span id="admin-match-png-status" role="status" class="text-xs font-medium text-emerald-600 dark:text-emerald-400"></span>
         <a href="{{ route('admin.pengaturan.report.pdf', $pdfParams) }}" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs">
             <i class="bi bi-printer"></i>
@@ -193,6 +194,7 @@
                                 <th class="py-3 px-4">Tim Away &amp; Pemain</th>
                                 <th class="py-3 px-4">Pemenang</th>
                                 <th class="py-3 px-4">Catatan</th>
+                                <th class="py-3 px-3 text-center w-24">Unduh</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -271,6 +273,31 @@
                                     <td class="py-3.5 px-4 align-top text-xs text-slate-500">
                                         {{ $m->catatan ?: '-' }}
                                     </td>
+                                    <td class="py-3.5 px-3 align-top text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-center gap-1">
+                                            <button type="button" data-download-match-png
+                                                data-league="{{ $liga->nama_liga }}"
+                                                data-home="{{ $homeName }}"
+                                                data-away="{{ $awayName }}"
+                                                data-home-players="{{ $homePlayers }}"
+                                                data-away-players="{{ $awayPlayers }}"
+                                                data-score="{{ (int) $m->skor_home . ' - ' . (int) $m->skor_away }}"
+                                                data-match-number="{{ (int) $m->nomor_pertandingan }}"
+                                                data-round="{{ (int) $m->ronde }}"
+                                                data-lokasi="{{ $m->lokasi ?? '' }}"
+                                                data-date="{{ ($m->updated_at ?? $m->tanggal)?->locale('id')->translatedFormat('d F Y') }}"
+                                                data-input-time="{{ $m->updated_at ? $m->updated_at->format('H:i') . ' WIB' : '' }}"
+                                                class="inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
+                                                title="Unduh Kartu Hasil PNG">
+                                                <i class="bi bi-image text-xs" aria-hidden="true"></i>
+                                            </button>
+                                            <a href="{{ route('pertandingan.pdf', $m->id) }}"
+                                                class="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-700 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors"
+                                                title="Unduh Detail PDF">
+                                                <i class="bi bi-file-earmark-arrow-down text-xs" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -339,4 +366,8 @@
         </div>
     @endif
 @endif
+@endsection
+
+@section('scripts')
+@include('partials.match_result_download')
 @endsection

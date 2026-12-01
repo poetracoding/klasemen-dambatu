@@ -10,17 +10,66 @@
     $teams = $tims ?? \App\Models\Tim::where('liga_id', $liga->id)->orderBy('nama_tim')->get();
     $filterTim = (int) ($timId ?? request('tim', 0));
     $searchQuery = $qSearch ?? (string) request('q', '');
+    $klasemen = $kl ?? [];
 @endphp
 
-<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
     <div>
         <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Input Hasil &amp; Poin Pertandingan</h1>
         <p class="text-sm text-slate-500 mt-1">Masukkan skor/poin pertandingan seperti gol sepak bola dan tentukan status laga.</p>
     </div>
-    <div class="text-xs text-slate-500 font-medium">
-        Menampilkan <span class="font-bold text-slate-800">{{ $pertandingans->count() }}</span> pertandingan
+    <div class="flex flex-wrap items-center gap-2">
+        @if (!empty($klasemen))
+            <button id="unduh-klasemen-png" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-700/70 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 shadow-xs transition-colors cursor-pointer" title="Unduh Klasemen PNG">
+                <i class="bi bi-image" aria-hidden="true"></i> Klasemen PNG
+            </button>
+            <a href="{{ route('klasemen.pdf', ['download' => 1]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700/70 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 shadow-xs transition-colors" title="Unduh Klasemen PDF">
+                <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Klasemen PDF
+            </a>
+        @endif
+        <span class="text-xs text-slate-500 font-medium ml-1">
+            Menampilkan <span class="font-bold text-slate-800">{{ $pertandingans->count() }}</span> pertandingan
+        </span>
     </div>
 </div>
+<div class="mb-4 flex flex-wrap items-center gap-3 empty:hidden">
+    <span id="unduh-klasemen-status" role="status" class="text-xs font-medium text-emerald-600 dark:text-emerald-400"></span>
+    <span id="admin-match-png-status" role="status" class="text-xs font-medium text-emerald-600 dark:text-emerald-400"></span>
+</div>
+
+@if ($savedMatch = session('last_saved_match'))
+    <div class="mb-6 p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
+        <div class="text-xs sm:text-sm">
+            <span class="font-bold text-emerald-800">Siap Dibagikan:</span>
+            Laga #{{ $savedMatch['nomor_pertandingan'] }} &mdash;
+            <strong>{{ $savedMatch['home'] }}</strong> ({{ $savedMatch['score'] }}) <strong>{{ $savedMatch['away'] }}</strong>
+            @if (!empty($savedMatch['date']))
+                <span class="text-emerald-700/80">&middot; {{ $savedMatch['date'] }}</span>
+            @endif
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" data-download-match-png
+                data-league="{{ $liga->nama_liga }}"
+                data-home="{{ $savedMatch['home'] }}"
+                data-away="{{ $savedMatch['away'] }}"
+                data-home-players="{{ $savedMatch['home_players'] ?? '' }}"
+                data-away-players="{{ $savedMatch['away_players'] ?? '' }}"
+                data-score="{{ $savedMatch['score'] }}"
+                data-match-number="{{ $savedMatch['nomor_pertandingan'] }}"
+                data-round="{{ $savedMatch['ronde'] }}"
+                data-lokasi="{{ $savedMatch['lokasi'] ?? '' }}"
+                data-date="{{ $savedMatch['date'] ?? '' }}"
+                data-input-time="{{ $savedMatch['input_time'] ?? '' }}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer shadow-xs">
+                <i class="bi bi-image" aria-hidden="true"></i> Unduh Kartu Hasil PNG
+            </button>
+            <a href="{{ route('pertandingan.pdf', $savedMatch['id']) }}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50 transition-colors shadow-xs">
+                <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Unduh Detail PDF
+            </a>
+        </div>
+    </div>
+@endif
 
 @if ($liga->status === 'draft')
     <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-center gap-3 shadow-xs">
@@ -75,6 +124,61 @@
     </form>
 </div>
 
+<!-- Export PDF Pertandingan Belum Main dengan Filter Batas Main -->
+<div id="unduh-belum-main" class="bg-white rounded-2xl p-4 border border-indigo-200/70 shadow-xs mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div>
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i class="bi bi-file-earmark-pdf-fill text-indigo-600" aria-hidden="true"></i>
+                <span>Unduh PDF Pertandingan Belum Main</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Saring daftar tim dan laga yang belum bertanding berdasarkan batas maksimal jumlah pertemuan (mis. di bawah 12 pertemuan = 0–11 main).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-semibold text-slate-400 mr-0.5">Cepat:</span>
+            <button type="button" data-max-main-preset="" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition-colors cursor-pointer">Semua</button>
+            <button type="button" data-max-main-preset="5" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition-colors cursor-pointer">&lt; 5</button>
+            <button type="button" data-max-main-preset="8" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition-colors cursor-pointer">&lt; 8</button>
+            <button type="button" data-max-main-preset="10" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition-colors cursor-pointer">&lt; 10</button>
+            <button type="button" data-max-main-preset="12" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer">&lt; 12</button>
+        </div>
+    </div>
+
+    <form class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end" method="get" action="{{ route('admin.pertandingan.belum_main.pdf') }}">
+        <div class="sm:col-span-3">
+            <label for="pdfMaxMainInput" class="block text-xs font-semibold text-slate-500 mb-1.5">Maksimal Main (Di Bawah N)</label>
+            <input id="pdfMaxMainInput" type="number" name="max_main" min="1" max="99" placeholder="Contoh: 12 (kosong = semua)"
+                class="w-full text-sm rounded-xl border border-slate-200 bg-slate-50/50 py-2 px-3 text-slate-800 form-input-focus">
+        </div>
+        <div class="sm:col-span-3">
+            <label for="pdfModeSelect" class="block text-xs font-semibold text-slate-500 mb-1.5">Kriteria Tim</label>
+            <select id="pdfModeSelect" name="mode" class="w-full text-sm rounded-xl border border-slate-200 bg-slate-50/50 py-2 px-3 text-slate-800 form-input-focus">
+                <option value="both" selected>Hanya antar tim di bawah batas (Kedua tim &lt; N)</option>
+                <option value="any">Termasuk lawan tim &ge; batas (Minimal 1 tim &lt; N)</option>
+            </select>
+        </div>
+        <div class="sm:col-span-3">
+            <label for="pdfTimSelect" class="block text-xs font-semibold text-slate-500 mb-1.5">Fokus Tim (Opsional)</label>
+            <select id="pdfTimSelect" name="tim" class="w-full text-sm rounded-xl border border-slate-200 bg-slate-50/50 py-2 px-3 text-slate-800 form-input-focus">
+                <option value="0">Semua Tim</option>
+                @foreach ($teams as $t)
+                    <option value="{{ $t->id }}">{{ $t->nama_tim }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="sm:col-span-3 flex items-center gap-2">
+            <button type="submit" formtarget="_blank"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer">
+                <i class="bi bi-printer" aria-hidden="true"></i> Pratinjau PDF
+            </button>
+            <button type="submit" name="download" value="1"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs shadow-indigo-600/20 cursor-pointer">
+                <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Unduh PDF
+            </button>
+        </div>
+    </form>
+</div>
+
 @if ($pertandingans->isEmpty())
     <div class="rounded-3xl border border-dashed border-slate-200 bg-white p-12 text-center text-sm text-slate-500 shadow-xs">
         <i class="bi bi-calendar-x text-4xl text-slate-400 mb-3 block"></i>
@@ -93,7 +197,7 @@
                         <th scope="col" class="py-3.5 px-3 w-32">Status</th>
                         <th scope="col" class="py-3.5 px-3 w-40">Pemenang</th>
                         <th scope="col" class="py-3.5 px-3">Catatan</th>
-                        <th scope="col" class="py-3.5 px-3 text-center w-14">Simpan</th>
+                        <th scope="col" class="py-3.5 px-3 text-center w-24">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -187,18 +291,43 @@
                             <td class="py-3 px-3">
                                 <input form="{{ $fid }}" name="catatan" class="w-full text-xs rounded-xl border border-slate-200 bg-slate-50/50 py-1.5 px-2.5 text-slate-800 form-input-focus" maxlength="200" placeholder="Catatan opsional..." value="{{ $m->catatan }}">
                             </td>
-                            <!-- Tombol Simpan -->
+                            <!-- Tombol Simpan & Unduh -->
                             <td class="py-3 px-3 text-center whitespace-nowrap">
-                                <form id="{{ $fid }}" action="{{ route('admin.pertandingan.simpan', $m->id) }}" method="POST" class="form-hasil">
-                                    @csrf
-                                    <input type="hidden" name="f" value="{{ $filterStatus }}">
-                                    <input type="hidden" name="ft" value="{{ $filterTanggal }}">
-                                    <input type="hidden" name="tim" value="{{ $filterTim ?: '' }}">
-                                    <input type="hidden" name="q" value="{{ $searchQuery }}">
-                                    <button type="submit" class="inline-flex items-center justify-center p-2 rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs shadow-indigo-600/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" {{ $liga->status === 'draft' ? 'disabled' : '' }} title="Simpan Skor &amp; Hasil">
-                                        <i class="bi bi-floppy text-sm"></i>
-                                    </button>
-                                </form>
+                                <div class="inline-flex items-center justify-center gap-1.5">
+                                    <form id="{{ $fid }}" action="{{ route('admin.pertandingan.simpan', $m->id) }}" method="POST" class="form-hasil">
+                                        @csrf
+                                        <input type="hidden" name="f" value="{{ $filterStatus }}">
+                                        <input type="hidden" name="ft" value="{{ $filterTanggal }}">
+                                        <input type="hidden" name="tim" value="{{ $filterTim ?: '' }}">
+                                        <input type="hidden" name="q" value="{{ $searchQuery }}">
+                                        <button type="submit" class="inline-flex items-center justify-center p-2 rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs shadow-indigo-600/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" {{ $liga->status === 'draft' ? 'disabled' : '' }} title="Simpan Skor &amp; Hasil">
+                                            <i class="bi bi-floppy text-sm"></i>
+                                        </button>
+                                    </form>
+                                    @if ($m->status === 'selesai')
+                                        <button type="button" data-download-match-png
+                                            data-league="{{ $liga->nama_liga }}"
+                                            data-home="{{ $homeName }}"
+                                            data-away="{{ $awayName }}"
+                                            data-home-players="{{ \App\Services\TournamentService::pemainLabel($m->homeTeam?->pemain1, $m->homeTeam?->pemain2, false) }}"
+                                            data-away-players="{{ \App\Services\TournamentService::pemainLabel($m->awayTeam?->pemain1, $m->awayTeam?->pemain2, false) }}"
+                                            data-score="{{ (int) $m->skor_home . ' - ' . (int) $m->skor_away }}"
+                                            data-match-number="{{ (int) $m->nomor_pertandingan }}"
+                                            data-round="{{ (int) $m->ronde }}"
+                                            data-lokasi="{{ $m->lokasi ?? '' }}"
+                                            data-date="{{ ($m->updated_at ?? $m->tanggal)?->locale('id')->translatedFormat('d F Y') }}"
+                                            data-input-time="{{ $m->updated_at ? $m->updated_at->format('H:i') . ' WIB' : '' }}"
+                                            class="inline-flex items-center justify-center p-2 rounded-xl text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
+                                            title="Unduh Kartu Hasil PNG">
+                                            <i class="bi bi-image text-sm" aria-hidden="true"></i>
+                                        </button>
+                                        <a href="{{ route('pertandingan.pdf', $m->id) }}"
+                                            class="inline-flex items-center justify-center p-2 rounded-xl text-slate-700 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors"
+                                            title="Unduh Detail PDF">
+                                            <i class="bi bi-file-earmark-arrow-down text-sm" aria-hidden="true"></i>
+                                        </a>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -207,7 +336,9 @@
         </div>
     </div>
 @endif
+@endsection
 
+@section('scripts')
 <script>
 function autoPilihPemenang(matchId, homeId, awayId) {
     const row = document.getElementById('m' + matchId);
@@ -228,5 +359,19 @@ function autoPilihPemenang(matchId, homeId, awayId) {
         }
     }
 }
+
+document.querySelectorAll('[data-max-main-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const input = document.getElementById('pdfMaxMainInput');
+        if (input) {
+            input.value = btn.dataset.maxMainPreset || '';
+            input.focus();
+        }
+    });
+});
 </script>
+@if (!empty($klasemen))
+    @include('partials.klasemen_png_download')
+@endif
+@include('partials.match_result_download')
 @endsection
