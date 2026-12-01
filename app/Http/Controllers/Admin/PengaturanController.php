@@ -360,7 +360,11 @@ class PengaturanController extends Controller
 
         $file = $request->file('db_file');
         $ext = strtolower($file->getClientOriginalExtension());
-        $realPath = $file->getRealPath();
+        $realPath = $file->getRealPath() ?: $file->getPathname();
+
+        if (empty($realPath) || !is_readable($realPath)) {
+            return back()->with('danger', 'File upload sementara tidak dapat dibaca. Periksa konfigurasi upload_tmp_dir PHP.');
+        }
 
         // Cek header magic bytes untuk mendeteksi apakah berkas SQLite
         $fp = @fopen($realPath, 'rb');
