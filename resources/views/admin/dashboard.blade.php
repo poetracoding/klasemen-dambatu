@@ -117,190 +117,189 @@
 
 <!-- 2 Columns: Today's Matches & Standings Preview -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-    <div class="lg:col-span-7 space-y-4">
+    <div class="lg:col-span-7 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
                 <i class="bi bi-calendar-event text-indigo-500"></i> Pertandingan Hari Ini
+                @if ($jadwalHariIni->isNotEmpty())
+                    <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                        {{ $jadwalHariIni->count() }}
+                    </span>
+                @endif
             </h2>
-            <div class="flex items-center gap-2.5">
-                <span id="admin-match-png-status" role="status" class="empty:hidden text-xs font-medium text-emerald-600 dark:text-emerald-400"></span>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <div class="flex items-center gap-2">
+                <span id="admin-match-png-status" role="status" class="empty:hidden text-[11px] font-medium text-emerald-600 dark:text-emerald-400"></span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {{ \App\Services\TournamentService::tglId(date('Y-m-d')) }}
                 </span>
             </div>
         </div>
 
         @if ($jadwalHariIni->isEmpty())
-            <div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 shadow-xs">
+            <div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-xs text-slate-500 shadow-xs">
                 Tidak ada pertandingan dijadwalkan untuk hari ini.
             </div>
         @else
-            <div class="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800">
-                        <thead class="bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            <tr>
-                                <th scope="col" class="py-3 px-3.5 w-[88px]">Jam &amp; Meja</th>
-                                <th scope="col" class="py-3 px-3">Pertandingan</th>
-                                <th scope="col" class="py-3 px-2.5 text-center w-[112px]">Status</th>
-                                <th scope="col" class="py-3 px-3.5 text-right w-[120px]">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                            @foreach ($jadwalHariIni as $m)
-                                @php
-                                    $isDone = $m->status === 'selesai';
-                                    $hasScore = $isDone || $m->status === 'berlangsung';
-                                    $isHomeWin = $isDone && (int) $m->pemenang_id === (int) $m->tim_home;
-                                    $isAwayWin = $isDone && (int) $m->pemenang_id === (int) $m->tim_away;
-                                    $homeName = $m->homeTeam->nama_tim ?? ('Tim #' . $m->tim_home);
-                                    $awayName = $m->awayTeam->nama_tim ?? ('Tim #' . $m->tim_away);
-                                    $matchSides = [
-                                        ['name' => $homeName, 'team' => $m->homeTeam, 'win' => $isHomeWin, 'score' => (int) $m->skor_home],
-                                        ['name' => $awayName, 'team' => $m->awayTeam, 'win' => $isAwayWin, 'score' => (int) $m->skor_away],
-                                    ];
-                                @endphp
-                                <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
-                                    <td class="py-3.5 px-3.5 align-middle whitespace-nowrap">
-                                        <div class="font-mono text-xs font-bold text-slate-800 dark:text-slate-100">{{ \App\Services\TournamentService::jamId($m->waktu) }}</div>
-                                        <span class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                            {{ $m->lokasi ?: 'Meja' }}
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+                <div class="px-3.5 py-2 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Selesai</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Live</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span> Belum Main</span>
+                    </div>
+                    <span class="font-medium tabular-nums">
+                        {{ $jadwalHariIni->where('status', 'selesai')->count() }}/{{ $jadwalHariIni->count() }} selesai
+                    </span>
+                </div>
+
+                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                    @foreach ($jadwalHariIni as $m)
+                        @php
+                            $isDone = $m->status === 'selesai';
+                            $isLive = $m->status === 'berlangsung';
+                            $hasScore = $isDone || $isLive;
+                            $isHomeWin = $isDone && (int) $m->pemenang_id === (int) $m->tim_home;
+                            $isAwayWin = $isDone && (int) $m->pemenang_id === (int) $m->tim_away;
+                            $homeName = $m->homeTeam->nama_tim ?? ('Tim #' . $m->tim_home);
+                            $awayName = $m->awayTeam->nama_tim ?? ('Tim #' . $m->tim_away);
+                            $homePlayers = \App\Services\TournamentService::pemainLabel($m->homeTeam?->pemain1, $m->homeTeam?->pemain2, false);
+                            $awayPlayers = \App\Services\TournamentService::pemainLabel($m->awayTeam?->pemain1, $m->awayTeam?->pemain2, false);
+                            $homeTooltip = $homePlayers !== '' ? $homeName . ' (' . $homePlayers . ')' : $homeName;
+                            $awayTooltip = $awayPlayers !== '' ? $awayName . ' (' . $awayPlayers . ')' : $awayName;
+                            $mejaShort = $m->lokasi ? preg_replace('/^Meja\s*/i', 'M', trim($m->lokasi)) : 'M?';
+                            $statusDotClass = $isDone ? 'bg-emerald-500' : ($isLive ? 'bg-amber-500 animate-pulse' : 'bg-slate-300 dark:bg-slate-600');
+                            $statusLabel = $isDone ? 'Selesai' : ($isLive ? 'Berlangsung' : 'Belum Main');
+                            $teamClass = fn (bool $isWinner) => $isWinner
+                                ? 'font-bold text-emerald-700 dark:text-emerald-400'
+                                : ($isDone ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-semibold text-slate-800 dark:text-slate-100');
+                        @endphp
+                        <div class="px-3.5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2.5 gap-y-1.5 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                            <div class="order-1 flex items-center gap-2 shrink-0 sm:w-[94px]">
+                                <span class="w-2 h-2 rounded-full shrink-0 {{ $statusDotClass }}" title="{{ $statusLabel }}" aria-label="{{ $statusLabel }}"></span>
+                                <span class="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 tabular-nums">{{ \App\Services\TournamentService::jamId($m->waktu) }}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" title="{{ $m->lokasi ?: 'Meja' }}">{{ $mejaShort }}</span>
+                            </div>
+
+                            <div class="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 min-w-0 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                                <div class="min-w-0 text-right">
+                                    <div class="text-xs leading-snug truncate {{ $teamClass($isHomeWin) }}" title="{{ $homeTooltip }}">
+                                        @if ($isHomeWin)
+                                            <i class="bi bi-trophy-fill text-[9px] text-amber-500 mr-0.5" aria-hidden="true"></i>
+                                        @endif
+                                        {{ $homeName }}
+                                    </div>
+                                </div>
+
+                                <div class="shrink-0">
+                                    @if ($hasScore)
+                                        <span class="min-w-[54px] px-2 py-0.5 rounded-md font-mono text-[11px] font-bold tabular-nums bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200 inline-flex items-center justify-center gap-1">
+                                            <span class="{{ $isHomeWin ? 'text-emerald-600 dark:text-emerald-400' : '' }}">{{ (int) $m->skor_home }}</span>
+                                            <span class="text-slate-400 font-normal">-</span>
+                                            <span class="{{ $isAwayWin ? 'text-emerald-600 dark:text-emerald-400' : '' }}">{{ (int) $m->skor_away }}</span>
                                         </span>
-                                    </td>
-                                    <td class="py-3.5 px-3 align-middle min-w-[230px]">
-                                        <div class="space-y-1.5">
-                                            @foreach ($matchSides as $side)
-                                                @if (!$loop->first)
-                                                    <div class="border-t border-slate-100 dark:border-slate-800"></div>
-                                                @endif
-                                                @php
-                                                    $nameClass = $side['win']
-                                                        ? 'font-bold text-emerald-700 dark:text-emerald-400'
-                                                        : ($isDone ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-semibold text-slate-800 dark:text-slate-100');
-                                                    $scoreClass = $side['win']
-                                                        ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800'
-                                                        : (!$isDone
-                                                            ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/80 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-800'
-                                                            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300');
-                                                @endphp
-                                                <div class="flex items-center justify-between gap-3">
-                                                    <div class="min-w-0">
-                                                        <div class="text-sm leading-tight truncate {{ $nameClass }}" title="{{ $side['name'] }}">
-                                                            {{ $side['name'] }}
-                                                            @if ($side['win'])
-                                                                <i class="bi bi-trophy-fill text-[10px] text-amber-500 ml-1" aria-hidden="true"></i>
-                                                            @endif
-                                                        </div>
-                                                        @include('partials.team_players', [
-                                                            'p1' => $side['team']->pemain1 ?? null,
-                                                            'p2' => $side['team']->pemain2 ?? null,
-                                                            'short' => true,
-                                                            'maxLen' => 7,
-                                                        ])
-                                                    </div>
-                                                    @if ($hasScore)
-                                                        <span class="shrink-0 inline-flex items-center justify-center min-w-[2rem] px-2 py-0.5 rounded-md font-mono text-xs font-bold tabular-nums {{ $scoreClass }}">
-                                                            {{ $side['score'] }}
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </td>
-                                    <td class="py-3.5 px-2.5 text-center align-middle whitespace-nowrap">
-                                        {!! \App\Services\TournamentService::badgeStatus($m->status) !!}
-                                    </td>
-                                    <td class="py-3.5 px-3.5 text-right align-middle whitespace-nowrap">
-                                        <div class="inline-flex flex-col items-end gap-1.5">
-                                            <a href="{{ route('admin.pertandingan.index', ['tanggal' => $m->tanggal]) }}#m{{ $m->id }}"
-                                                class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800 transition-colors">
-                                                <i class="bi bi-pencil-square" aria-hidden="true"></i> Input
-                                            </a>
-                                            @if ($isDone)
-                                                <div class="inline-flex items-center justify-end gap-1">
-                                                    <button type="button" data-download-match-png
-                                                        data-league="{{ $liga->nama_liga }}"
-                                                        data-home="{{ $homeName }}"
-                                                        data-away="{{ $awayName }}"
-                                                        data-home-players="{{ \App\Services\TournamentService::pemainLabel($m->homeTeam?->pemain1, $m->homeTeam?->pemain2, false) }}"
-                                                        data-away-players="{{ \App\Services\TournamentService::pemainLabel($m->awayTeam?->pemain1, $m->awayTeam?->pemain2, false) }}"
-                                                        data-score="{{ (int) $m->skor_home . ' - ' . (int) $m->skor_away }}"
-                                                        data-match-number="{{ (int) $m->nomor_pertandingan }}"
-                                                        data-round="{{ (int) $m->ronde }}"
-                                                        data-lokasi="{{ $m->lokasi ?? '' }}"
-                                                        data-date="{{ ($m->updated_at ?? $m->tanggal)?->locale('id')->translatedFormat('d F Y') }}"
-                                                        data-input-time="{{ $m->updated_at ? $m->updated_at->format('H:i') . ' WIB' : '' }}"
-                                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer"
-                                                        title="Unduh Kartu Hasil PNG">
-                                                        <i class="bi bi-image" aria-hidden="true"></i> PNG
-                                                    </button>
-                                                    <a href="{{ route('pertandingan.pdf', $m->id) }}"
-                                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition-colors"
-                                                        title="Unduh Detail PDF">
-                                                        <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> PDF
-                                                    </a>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                                    @else
+                                        <span class="min-w-[54px] px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50 dark:bg-slate-800/60 inline-flex items-center justify-center">
+                                            vs
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <div class="min-w-0 text-left">
+                                    <div class="text-xs leading-snug truncate {{ $teamClass($isAwayWin) }}" title="{{ $awayTooltip }}">
+                                        {{ $awayName }}
+                                        @if ($isAwayWin)
+                                            <i class="bi bi-trophy-fill text-[9px] text-amber-500 ml-0.5" aria-hidden="true"></i>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="order-2 sm:order-3 flex items-center justify-end gap-1 shrink-0 sm:w-[92px]">
+                                @if ($isDone)
+                                    <button type="button" data-download-match-png
+                                        data-league="{{ $liga->nama_liga }}"
+                                        data-home="{{ $homeName }}"
+                                        data-away="{{ $awayName }}"
+                                        data-home-players="{{ $homePlayers }}"
+                                        data-away-players="{{ $awayPlayers }}"
+                                        data-score="{{ (int) $m->skor_home . ' - ' . (int) $m->skor_away }}"
+                                        data-match-number="{{ (int) $m->nomor_pertandingan }}"
+                                        data-round="{{ (int) $m->ronde }}"
+                                        data-lokasi="{{ $m->lokasi ?? '' }}"
+                                        data-date="{{ ($m->updated_at ?? $m->tanggal)?->locale('id')->translatedFormat('d F Y') }}"
+                                        data-input-time="{{ $m->updated_at ? $m->updated_at->format('H:i') . ' WIB' : '' }}"
+                                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-xs bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer"
+                                        title="Unduh Kartu Hasil PNG" aria-label="Unduh Kartu Hasil PNG">
+                                        <i class="bi bi-image" aria-hidden="true"></i>
+                                    </button>
+                                    <a href="{{ route('pertandingan.pdf', $m->id) }}"
+                                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-xs bg-slate-50 text-slate-600 border border-slate-200/80 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition-colors"
+                                        title="Unduh Detail PDF" aria-label="Unduh Detail PDF">
+                                        <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i>
+                                    </a>
+                                @endif
+                                <a href="{{ route('admin.pertandingan.index', ['tanggal' => $m->tanggal]) }}#m{{ $m->id }}"
+                                    class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-xs bg-indigo-50 text-indigo-600 border border-indigo-200/80 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800 transition-colors"
+                                    title="Input / Edit Skor" aria-label="Input Skor">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         @endif
     </div>
 
     <!-- Standings Preview -->
-    <div class="lg:col-span-5 space-y-4">
+    <div class="lg:col-span-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
                 <i class="bi bi-list-ol text-indigo-500"></i> Top 5 Klasemen
             </h2>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
                 @if (!empty($klasemen))
-                    <button id="unduh-klasemen-png" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer" title="Unduh Klasemen PNG">
+                    <button id="unduh-klasemen-png" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer" title="Unduh Klasemen PNG">
                         <i class="bi bi-image" aria-hidden="true"></i> PNG
                     </button>
-                    <a href="{{ route('klasemen.pdf', ['download' => 1]) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800 transition-colors" title="Unduh PDF Klasemen">
+                    <a href="{{ route('klasemen.pdf', ['download' => 1]) }}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800 transition-colors" title="Unduh PDF Klasemen">
                         <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> PDF
                     </a>
                 @endif
-                <a href="{{ route('klasemen') }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline ml-1">
-                    Buka Publik &rarr;
+                <a href="{{ route('klasemen') }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigo-600 hover:underline ml-1">
+                    Publik &rarr;
                 </a>
             </div>
         </div>
         @if (!empty($klasemen))
-            <span id="unduh-klasemen-status" role="status" class="empty:hidden block text-right text-xs font-medium text-emerald-600 dark:text-emerald-400"></span>
+            <span id="unduh-klasemen-status" role="status" class="empty:hidden block text-right text-[11px] font-medium text-emerald-600 dark:text-emerald-400"></span>
         @endif
 
         @if (empty($klasemen))
-            <div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 shadow-xs">
+            <div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-xs text-slate-500 shadow-xs">
                 Belum ada tim terdaftar.
             </div>
         @else
             <div class="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800">
-                        <thead class="bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800">
+                        <thead class="bg-slate-50/80 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             <tr>
-                                <th scope="col" class="py-3 px-3 text-center w-8">#</th>
-                                <th scope="col" class="py-3 px-3">Tim</th>
-                                <th scope="col" class="py-3 px-2 text-center">MP</th>
-                                <th scope="col" class="py-3 px-2 text-center">Δ</th>
-                                <th scope="col" class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100">PTS</th>
+                                <th scope="col" class="py-2.5 px-3 text-center w-8">#</th>
+                                <th scope="col" class="py-2.5 px-3">Tim</th>
+                                <th scope="col" class="py-2.5 px-2 text-center">MP</th>
+                                <th scope="col" class="py-2.5 px-2 text-center">Δ</th>
+                                <th scope="col" class="py-2.5 px-3 text-center font-bold text-slate-800 dark:text-slate-100">PTS</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                             @foreach (array_slice($klasemen, 0, 5) as $k)
                                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
-                                    <td class="py-3 px-3 text-center text-xs font-bold text-slate-400">
+                                    <td class="py-2.5 px-3 text-center text-[11px] font-bold text-slate-400">
                                         {{ $k['pos'] }}
                                     </td>
-                                    <td class="py-3 px-3">
-                                        <div class="font-semibold text-slate-800 dark:text-slate-100 line-clamp-1">{{ $k['nama_tim'] }}</div>
+                                    <td class="py-2.5 px-3">
+                                        <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 line-clamp-1">{{ $k['nama_tim'] }}</div>
                                         @include('partials.team_players', [
                                             'p1' => $k['pemain1'] ?? null,
                                             'p2' => $k['pemain2'] ?? null,
@@ -308,11 +307,11 @@
                                             'maxLen' => 7,
                                         ])
                                     </td>
-                                    <td class="py-3 px-2 text-center font-mono text-xs text-slate-500 dark:text-slate-400">{{ $k['mp'] }}</td>
-                                    <td class="py-3 px-2 text-center font-mono text-xs font-bold {{ $k['sb'] > 0 ? 'text-emerald-700 dark:text-emerald-400' : ($k['sb'] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400') }}">
+                                    <td class="py-2.5 px-2 text-center font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ $k['mp'] }}</td>
+                                    <td class="py-2.5 px-2 text-center font-mono text-[11px] font-bold {{ $k['sb'] > 0 ? 'text-emerald-700 dark:text-emerald-400' : ($k['sb'] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400') }}">
                                         {{ $k['sb'] > 0 ? '+' : '' }}{{ (int) $k['sb'] }}
                                     </td>
-                                    <td class="py-3 px-3 text-center font-mono font-bold text-slate-900 dark:text-slate-100">{{ $k['pts'] }}</td>
+                                    <td class="py-2.5 px-3 text-center font-mono text-xs font-bold text-slate-900 dark:text-slate-100">{{ $k['pts'] }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
