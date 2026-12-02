@@ -11,6 +11,7 @@ use App\Models\Poster;
 use App\Models\Tim;
 use App\Models\User;
 use App\Models\VisitorLog;
+use App\Services\DatabaseSyncService;
 use App\Services\FcmService;
 use App\Services\TournamentService;
 use Illuminate\Http\Request;
@@ -53,10 +54,21 @@ class PengaturanController extends Controller
         return view('admin.pengaturan_password', compact('liga'));
     }
 
-    public function backupRestore()
+    public function backupRestore(DatabaseSyncService $sync)
     {
         $liga = Liga::current();
-        return view('admin.pengaturan_backup', compact('liga'));
+        $isLocalEnv = $sync->isPullEnvironmentAllowed();
+        $syncReady = $sync->canPullFromOnline();
+        $syncSourceHost = $sync->configuredSourceHost();
+        $syncDisabledReason = $sync->pullStatusReason();
+
+        return view('admin.pengaturan_backup', compact(
+            'liga',
+            'isLocalEnv',
+            'syncReady',
+            'syncSourceHost',
+            'syncDisabledReason'
+        ));
     }
 
     public function monopoli()
@@ -325,23 +337,9 @@ class PengaturanController extends Controller
         return back()->with('success', 'Password admin berhasil diperbarui.');
     }
 
-    public function backup()
+    public function backup(DatabaseSyncService $sync)
     {
-        $liga = Liga::current();
-        $tims = Tim::where('liga_id', $liga->id)->get()->toArray();
-        $pertandingans = Pertandingan::where('liga_id', $liga->id)->get()->toArray();
-        $posters = Poster::where('liga_id', $liga->id)->get()->toArray();
-        $beritas = Berita::where('liga_id', $liga->id)->get()->toArray();
-
-        $data = [
-            'app' => 'LIGA DAM BATU - LARAVEL 12',
-            'exported_at' => now()->toIso8601String(),
-            'liga' => $liga->toArray(),
-            'tims' => $tims,
-            'pertandingans' => $pertandingans,
-            'posters' => $posters,
-            'beritas' => $beritas,
-        ];
+        $data = $sync->buildExportPayload(Liga::current());
 
         $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         $filename = 'backup-dambatu-' . date('Ymd-His') . '.json';
@@ -352,7 +350,33 @@ class PengaturanController extends Controller
         ]);
     }
 
-    public function uploadDb(Request $request)
+    public function syncFromOnline(DatabaseSyncService $sync)
+    {
+        if (!$sync->isPullEnvironmentAllowed()) {
+            abort(403, 'Fitur sinkronisasi hanya tersedia di lingkungan lokal.');
+        }
+
+        if ($reason = $sync->pullStatusReason()) {
+            return back()->with('danger', $reason);
+        }
+
+        try {
+            $data = $sync->pullPayloadFromOnline();
+            $snapshotPath = $sync->saveLocalSafetySnapshot(Liga::current());
+            $counts = $sync->restoreFromJsonData($data, Auth::id());
+
+            $msg = "Sinkronisasi dari server online berhasil! ({$counts['tims']} tim, {$counts['pertandingans']} laga, {$counts['posters']} poster, {$counts['beritas']} berita)";
+            if ($snapshotPath !== null) {
+                $msg .= ' Cadangan lokal sebelum sinkronisasi disimpan di ' . basename($snapshotPath) . '.';
+            }
+
+            return back()->with('success', $msg);
+        } catch (Throwable $e) {
+            return back()->with('danger', 'Gagal sinkronisasi dari server online: ' . $e->getMessage());
+        }
+    }
+
+    public function uploadDb(Request $request, DatabaseSyncService $sync)
     {
         $request->validate([
             'db_file' => 'required|file|max:51200', // max 50MB
@@ -369,8 +393,30 @@ class PengaturanController extends Controller
         // Cek header magic bytes untuk mendeteksi apakah berkas SQLite
         $fp = @fopen($realPath, 'rb');
         $header = $fp ? fread($fp, 16) : '';
-        if ($fp) fclose($fp);
-        $isSqlite = strpos($header, 'SQLite format 3') === 0 || in_array($ext, ['sqlite', 'sqlite3', 'db']);
+        if ($fp) {
+            fclose($fp);
+        }
+        $isSqlite = strpos($header, 'SQLite format 3') === 0 || in_array($ext, ['sqlite', 'sqlite3', 'db'], true);
+
+        if ($ext === 'json' && !$isSqlite) {
+            try {
+                $content = file_get_contents($realPath);
+                $data = json_decode((string) $content, true);
+                if (!is_array($data)) {
+                    throw new \Exception('Struktur file JSON backup tidak valid.');
+                }
+
+                $sync->restoreFromJsonData($data, Auth::id());
+
+                return back()->with('success', 'Database berhasil dipulihkan dari berkas yang diunggah!');
+            } catch (Throwable $e) {
+                return back()->with('danger', 'Gagal memulihkan database: ' . $e->getMessage());
+            }
+        }
+
+        if (!$isSqlite) {
+            return back()->with('danger', 'Gagal memulihkan database: Format berkas harus .json, .sqlite, atau .db.');
+        }
 
         try {
             if (DB::getDriverName() === 'mysql') {
@@ -381,227 +427,90 @@ class PengaturanController extends Controller
             $liga = Liga::current();
             $now = now();
 
-            if ($ext === 'json' && !$isSqlite) {
-                $content = file_get_contents($realPath);
-                $data = json_decode($content, true);
+            // Import from SQLite
+            $sqlite = new PDO('sqlite:' . $realPath);
+            $sqlite->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
-                if (!isset($data['liga']) || !isset($data['tims'])) {
-                    throw new \Exception('Struktur file JSON backup tidak valid.');
-                }
-
-                $liga->update([
-                    'nama_liga' => $data['liga']['nama_liga'] ?? $liga->nama_liga,
-                    'musim' => $data['liga']['musim'] ?? $liga->musim,
-                    'tanggal_mulai' => $this->normalizeDate($data['liga']['tanggal_mulai'] ?? null),
-                    'tanggal_selesai' => $this->normalizeDate($data['liga']['tanggal_selesai'] ?? null),
-                    'status' => $data['liga']['status'] ?? 'draft',
-                    'jumlah_meja' => $data['liga']['jumlah_meja'] ?? 2,
-                    'hari_pertandingan' => $data['liga']['hari_pertandingan'] ?? '1,2,3,4,5,6,7',
-                    'tanggal_libur' => isset($data['liga']['tanggal_libur']) && is_array($data['liga']['tanggal_libur'])
-                        ? implode(',', $data['liga']['tanggal_libur'])
-                        : ($data['liga']['tanggal_libur'] ?? null),
-                ]);
-
-                DB::table('pertandingans')->where('liga_id', $liga->id)->delete();
-                DB::table('tims')->where('liga_id', $liga->id)->delete();
-
-                $validTeamIds = [];
-                $timRecords = [];
-                foreach ($data['tims'] as $t) {
-                    $timId = (int) $t['id'];
-                    $validTeamIds[] = $timId;
-                    $timRecords[] = [
-                        'id' => $timId,
-                        'liga_id' => $liga->id,
-                        'nama_tim' => $t['nama_tim'],
-                        'pemain1' => $t['pemain1'] ?? '',
-                        'pemain2' => $t['pemain2'] ?? '',
-                        'status' => $t['status'] ?? 1,
-                        'created_at' => $this->normalizeDateTime($t['created_at'] ?? null) ?? $now,
-                        'updated_at' => $this->normalizeDateTime($t['updated_at'] ?? null) ?? $now,
-                    ];
-                }
-                if (!empty($timRecords)) {
-                    DB::table('tims')->insert($timRecords);
-                }
-
-                if (!empty($data['pertandingans'])) {
-                    $matchRecords = [];
-                    foreach ($data['pertandingans'] as $p) {
-                        $pemenangId = (!empty($p['pemenang_id']) && in_array((int)$p['pemenang_id'], $validTeamIds, true))
-                            ? (int) $p['pemenang_id']
-                            : null;
-
-                        $matchRecords[] = [
-                            'id' => (int) $p['id'],
-                            'liga_id' => $liga->id,
-                            'ronde' => $p['ronde'] ?? 1,
-                            'nomor_pertandingan' => $p['nomor_pertandingan'] ?? 1,
-                            'tanggal' => $this->normalizeDate($p['tanggal'] ?? null),
-                            'waktu' => $this->normalizeTime($p['waktu'] ?? null),
-                            'lokasi' => $p['lokasi'] ?: null,
-                            'tim_home' => (int) $p['tim_home'],
-                            'tim_away' => (int) $p['tim_away'],
-                            'skor_home' => (int) ($p['skor_home'] ?? 0),
-                            'skor_away' => (int) ($p['skor_away'] ?? 0),
-                            'pemenang_id' => $pemenangId,
-                            'status' => $p['status'] ?? 'belum_main',
-                            'catatan' => $p['catatan'] ?: null,
-                            'created_at' => $this->normalizeDateTime($p['created_at'] ?? null) ?? $now,
-                            'updated_at' => $this->normalizeDateTime($p['updated_at'] ?? null) ?? $now,
-                        ];
-                    }
-                    foreach (array_chunk($matchRecords, 50) as $chunk) {
-                        DB::table('pertandingans')->insert($chunk);
-                    }
-                }
-
-                if (isset($data['posters']) && is_array($data['posters'])) {
-                    DB::table('posters')->where('liga_id', $liga->id)->delete();
-                    $posterRecords = [];
-                    foreach ($data['posters'] as $pt) {
-                        if (empty($pt['file_path'])) {
-                            continue;
-                        }
-                        $posterRecords[] = [
-                            'liga_id' => $liga->id,
-                            'judul' => $pt['judul'] ?? null,
-                            'deskripsi' => $pt['deskripsi'] ?? null,
-                            'file_path' => $pt['file_path'],
-                            'urutan' => (int) ($pt['urutan'] ?? 1),
-                            'is_active' => isset($pt['is_active']) ? (bool) $pt['is_active'] : true,
-                            'created_at' => $this->normalizeDateTime($pt['created_at'] ?? null) ?? $now,
-                            'updated_at' => $this->normalizeDateTime($pt['updated_at'] ?? null) ?? $now,
-                        ];
-                    }
-                    if (!empty($posterRecords)) {
-                        DB::table('posters')->insert($posterRecords);
-                    }
-                }
-
-                if (isset($data['beritas']) && is_array($data['beritas'])) {
-                    DB::table('beritas')->where('liga_id', $liga->id)->delete();
-                    $validUserIds = User::pluck('id')->all();
-                    $fallbackUserId = Auth::id();
-                    $beritaRecords = [];
-                    foreach ($data['beritas'] as $br) {
-                        if (empty($br['judul']) || empty($br['slug'])) {
-                            continue;
-                        }
-                        $uid = (!empty($br['user_id']) && in_array((int) $br['user_id'], $validUserIds, true))
-                            ? (int) $br['user_id']
-                            : $fallbackUserId;
-                        $beritaRecords[] = [
-                            'liga_id' => $liga->id,
-                            'user_id' => $uid,
-                            'judul' => $br['judul'],
-                            'slug' => $br['slug'],
-                            'kategori' => $br['kategori'] ?? 'Berita',
-                            'ringkasan' => $br['ringkasan'] ?? null,
-                            'isi' => $br['isi'] ?? '',
-                            'format_isi' => ($br['format_isi'] ?? null) === 'html' ? 'html' : null,
-                            'gambar' => $br['gambar'] ?? null,
-                            'status' => $br['status'] ?? 'draft',
-                            'published_at' => $this->normalizeDateTime($br['published_at'] ?? null),
-                            'notified_at' => $this->normalizeDateTime($br['notified_at'] ?? null),
-                            'views_count' => (int) ($br['views_count'] ?? 0),
-                            'likes_count' => (int) ($br['likes_count'] ?? 0),
-                            'created_at' => $this->normalizeDateTime($br['created_at'] ?? null) ?? $now,
-                            'updated_at' => $this->normalizeDateTime($br['updated_at'] ?? null) ?? $now,
-                        ];
-                    }
-                    foreach (array_chunk($beritaRecords, 30) as $chunk) {
-                        DB::table('beritas')->insert($chunk);
-                    }
-                }
-            } elseif ($isSqlite) {
-                // Import from SQLite
-                $sqlite = new PDO('sqlite:' . $realPath);
-                $sqlite->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-
-                $ligaRow = $sqlite->query('SELECT * FROM liga LIMIT 1')->fetch();
-                if (!$ligaRow) {
-                    throw new \Exception('Berkas SQLite tidak memiliki tabel liga.');
-                }
-
-                $liga->update([
-                    'nama_liga' => $ligaRow['nama_liga'] ?? $liga->nama_liga,
-                    'musim' => $ligaRow['musim'] ?? $liga->musim,
-                    'tanggal_mulai' => $this->normalizeDate($ligaRow['tanggal_mulai'] ?? null),
-                    'tanggal_selesai' => $this->normalizeDate($ligaRow['tanggal_selesai'] ?? null),
-                    'status' => $ligaRow['status'] ?? 'draft',
-                    'jumlah_meja' => $ligaRow['jumlah_meja'] ?? 2,
-                    'hari_pertandingan' => $ligaRow['hari_pertandingan'] ?? '1,2,3,4,5,6,7',
-                    'tanggal_libur' => $ligaRow['tanggal_libur'] ?? null,
-                ]);
-
-                DB::table('pertandingans')->where('liga_id', $liga->id)->delete();
-                DB::table('tims')->where('liga_id', $liga->id)->delete();
-
-                $tims = $sqlite->query('SELECT * FROM tim WHERE id_liga=' . (int)$ligaRow['id'])->fetchAll();
-                if (empty($tims)) {
-                    $tims = $sqlite->query('SELECT * FROM tim')->fetchAll();
-                }
-
-                $validTeamIds = [];
-                $timRecords = [];
-                foreach ($tims as $t) {
-                    $timId = (int) $t['id'];
-                    $validTeamIds[] = $timId;
-                    $timRecords[] = [
-                        'id' => $timId,
-                        'liga_id' => $liga->id,
-                        'nama_tim' => $t['nama_tim'],
-                        'pemain1' => $t['pemain1'] ?? '',
-                        'pemain2' => $t['pemain2'] ?? '',
-                        'status' => $t['status'] ?? 1,
-                        'created_at' => $this->normalizeDateTime($t['created_at'] ?? null) ?? $now,
-                        'updated_at' => $this->normalizeDateTime($t['updated_at'] ?? null) ?? $now,
-                    ];
-                }
-                if (!empty($timRecords)) {
-                    DB::table('tims')->insert($timRecords);
-                }
-
-                $pertandingans = $sqlite->query('SELECT * FROM pertandingan WHERE id_liga=' . (int)$ligaRow['id'])->fetchAll();
-                if (empty($pertandingans)) {
-                    $pertandingans = $sqlite->query('SELECT * FROM pertandingan')->fetchAll();
-                }
-
-                $matchRecords = [];
-                foreach ($pertandingans as $p) {
-                    $pemenangId = (!empty($p['pemenang_id']) && in_array((int)$p['pemenang_id'], $validTeamIds, true))
-                        ? (int) $p['pemenang_id']
-                        : null;
-
-                    $matchRecords[] = [
-                        'id' => (int) $p['id'],
-                        'liga_id' => $liga->id,
-                        'ronde' => $p['ronde'] ?? 1,
-                        'nomor_pertandingan' => $p['nomor_pertandingan'] ?? 1,
-                        'tanggal' => $this->normalizeDate($p['tanggal'] ?? null),
-                        'waktu' => $this->normalizeTime($p['waktu'] ?? null),
-                        'lokasi' => $p['lokasi'] ?: null,
-                        'tim_home' => (int) $p['tim_home'],
-                        'tim_away' => (int) $p['tim_away'],
-                        'skor_home' => (int) ($p['skor_home'] ?? 0),
-                        'skor_away' => (int) ($p['skor_away'] ?? 0),
-                        'pemenang_id' => $pemenangId,
-                        'status' => $p['status'] ?? 'belum_main',
-                        'catatan' => $p['catatan'] ?: null,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ];
-                }
-
-                foreach (array_chunk($matchRecords, 50) as $chunk) {
-                    DB::table('pertandingans')->insert($chunk);
-                }
-            } else {
-                throw new \Exception('Format berkas harus .json, .sqlite, atau .db.');
+            $ligaRow = $sqlite->query('SELECT * FROM liga LIMIT 1')->fetch();
+            if (!$ligaRow) {
+                throw new \Exception('Berkas SQLite tidak memiliki tabel liga.');
             }
 
-            \App\Services\TournamentService::sinkronStatusLiga($liga);
+            $liga->update([
+                'nama_liga' => $ligaRow['nama_liga'] ?? $liga->nama_liga,
+                'musim' => $ligaRow['musim'] ?? $liga->musim,
+                'tanggal_mulai' => $sync->normalizeDate($ligaRow['tanggal_mulai'] ?? null),
+                'tanggal_selesai' => $sync->normalizeDate($ligaRow['tanggal_selesai'] ?? null),
+                'status' => $ligaRow['status'] ?? 'draft',
+                'jumlah_meja' => $ligaRow['jumlah_meja'] ?? 2,
+                'hari_pertandingan' => $ligaRow['hari_pertandingan'] ?? '1,2,3,4,5,6,7',
+                'tanggal_libur' => $ligaRow['tanggal_libur'] ?? null,
+            ]);
+
+            DB::table('pertandingans')->where('liga_id', $liga->id)->delete();
+            DB::table('tims')->where('liga_id', $liga->id)->delete();
+
+            $tims = $sqlite->query('SELECT * FROM tim WHERE id_liga=' . (int) $ligaRow['id'])->fetchAll();
+            if (empty($tims)) {
+                $tims = $sqlite->query('SELECT * FROM tim')->fetchAll();
+            }
+
+            $validTeamIds = [];
+            $timRecords = [];
+            foreach ($tims as $t) {
+                $timId = (int) $t['id'];
+                $validTeamIds[] = $timId;
+                $timRecords[] = [
+                    'id' => $timId,
+                    'liga_id' => $liga->id,
+                    'nama_tim' => $t['nama_tim'],
+                    'pemain1' => $t['pemain1'] ?? '',
+                    'pemain2' => $t['pemain2'] ?? '',
+                    'status' => $t['status'] ?? 1,
+                    'created_at' => $sync->normalizeDateTime($t['created_at'] ?? null) ?? $now,
+                    'updated_at' => $sync->normalizeDateTime($t['updated_at'] ?? null) ?? $now,
+                ];
+            }
+            if (!empty($timRecords)) {
+                DB::table('tims')->insert($timRecords);
+            }
+
+            $pertandingans = $sqlite->query('SELECT * FROM pertandingan WHERE id_liga=' . (int) $ligaRow['id'])->fetchAll();
+            if (empty($pertandingans)) {
+                $pertandingans = $sqlite->query('SELECT * FROM pertandingan')->fetchAll();
+            }
+
+            $matchRecords = [];
+            foreach ($pertandingans as $p) {
+                $pemenangId = (!empty($p['pemenang_id']) && in_array((int) $p['pemenang_id'], $validTeamIds, true))
+                    ? (int) $p['pemenang_id']
+                    : null;
+
+                $matchRecords[] = [
+                    'id' => (int) $p['id'],
+                    'liga_id' => $liga->id,
+                    'ronde' => $p['ronde'] ?? 1,
+                    'nomor_pertandingan' => $p['nomor_pertandingan'] ?? 1,
+                    'tanggal' => $sync->normalizeDate($p['tanggal'] ?? null),
+                    'waktu' => $sync->normalizeTime($p['waktu'] ?? null),
+                    'lokasi' => $p['lokasi'] ?: null,
+                    'tim_home' => (int) $p['tim_home'],
+                    'tim_away' => (int) $p['tim_away'],
+                    'skor_home' => (int) ($p['skor_home'] ?? 0),
+                    'skor_away' => (int) ($p['skor_away'] ?? 0),
+                    'pemenang_id' => $pemenangId,
+                    'status' => $p['status'] ?? 'belum_main',
+                    'catatan' => $p['catatan'] ?: null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            foreach (array_chunk($matchRecords, 50) as $chunk) {
+                DB::table('pertandingans')->insert($chunk);
+            }
+
+            TournamentService::sinkronStatusLiga($liga);
 
             DB::commit();
 
@@ -627,65 +536,6 @@ class PengaturanController extends Controller
             if (DB::getDriverName() === 'mysql') {
                 DB::statement('SET FOREIGN_KEY_CHECKS=1;');
             }
-        }
-    }
-
-    private function normalizeDate($value): ?string
-    {
-        if (empty($value)) {
-            return null;
-        }
-
-        $val = trim((string) $value);
-        if (preg_match('/^(\d{4}-\d{2}-\d{2})/', $val, $matches)) {
-            return $matches[1];
-        }
-
-        try {
-            return \Carbon\Carbon::parse($val)->format('Y-m-d');
-        } catch (Throwable $e) {
-            return null;
-        }
-    }
-
-    private function normalizeTime($value): ?string
-    {
-        if (empty($value)) {
-            return null;
-        }
-
-        $val = trim((string) $value);
-        if (preg_match('/^(\d{2}:\d{2}(?::\d{2})?)/', $val, $matches)) {
-            return strlen($matches[1]) === 5 ? $matches[1] . ':00' : $matches[1];
-        }
-
-        try {
-            return \Carbon\Carbon::parse($val)->format('H:i:s');
-        } catch (Throwable $e) {
-            return null;
-        }
-    }
-
-    /**
-     * Normalisasi string tanggal-waktu (termasuk ISO-8601 UTC) ke format MySQL Y-m-d H:i:s.
-     */
-    private function normalizeDateTime($value): ?string
-    {
-        if (empty($value)) {
-            return null;
-        }
-
-        $val = trim((string) $value);
-        if (preg_match('/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}$/', $val)) {
-            return $val;
-        }
-
-        try {
-            return \Carbon\Carbon::parse($val)
-                ->setTimezone(config('app.timezone', 'UTC'))
-                ->format('Y-m-d H:i:s');
-        } catch (Throwable $e) {
-            return null;
         }
     }
 }

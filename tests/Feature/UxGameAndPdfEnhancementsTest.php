@@ -302,8 +302,8 @@ class UxGameAndPdfEnhancementsTest extends TestCase
         $saveRes->assertSee('Unduh Kartu Hasil PNG');
         $saveRes->assertSee('data-download-match-png', false);
 
-        // Admin Report: per-row match result PNG & PDF
-        $report = $this->actingAs($admin)->get('/admin/pengaturan/report?periode=harian&tanggal=2026-12-01');
+        // Admin Report: per-row match result PNG & PDF (simpanHasil sets updated_at to now())
+        $report = $this->actingAs($admin)->get('/admin/pengaturan/report?periode=harian&tanggal=' . now()->toDateString());
         $report->assertStatus(200);
         $report->assertSee('data-download-match-png', false);
         $report->assertSee(route('pertandingan.pdf', $match->id), false);

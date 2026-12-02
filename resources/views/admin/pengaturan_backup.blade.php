@@ -70,4 +70,74 @@
         </form>
     </div>
 </div>
+
+@if (!empty($isLocalEnv))
+    <!-- Card 3: Sinkronisasi Satu Arah dari Server Online (Khusus Lingkungan Lokal) -->
+    <div id="sync-online-card" class="mt-8 bg-white rounded-3xl p-6 sm:p-8 border border-indigo-200/80 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg shadow-2xs shrink-0">
+                    <i class="bi bi-cloud-download-fill"></i>
+                </span>
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Tarik Data dari Server Online (Satu Arah)</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Ambil data terbaru dari server online langsung ke database lokal tanpa ekspor/upload manual.</p>
+                </div>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start sm:self-center">
+                <i class="bi bi-shield-lock-fill"></i> KHUSUS LOKAL &middot; ONLINE &rarr; LOKAL
+            </span>
+        </div>
+
+        @if (!empty($syncReady))
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <div class="lg:col-span-8 space-y-2.5">
+                    <div class="text-xs text-slate-600 flex flex-wrap items-center gap-2">
+                        <span class="font-semibold text-slate-700">Server Sumber:</span>
+                        <code class="px-2 py-0.5 rounded-lg bg-slate-100 text-indigo-700 font-mono text-xs border border-slate-200">{{ $syncSourceHost }}</code>
+                    </div>
+                    <ul class="text-xs text-slate-500 space-y-1">
+                        <li>&bull; Koneksi dienkripsi <strong>HTTPS</strong> dengan autentikasi <strong>HMAC-SHA256</strong> &amp; batas waktu 60 detik (anti-replay).</li>
+                        <li>&bull; Hanya menarik data turnamen (<code class="font-mono">liga, tims, pertandingans, posters, beritas</code>) &mdash; tidak menyentuh akun/password.</li>
+                        <li>&bull; Cadangan otomatis database lokal disimpan di <code class="font-mono">storage/app/private/sync-backups/</code> sebelum data ditimpa.</li>
+                    </ul>
+                </div>
+                <div class="lg:col-span-4">
+                    <form action="{{ route('admin.pengaturan.sync_online') }}" method="POST" class="form-delete"
+                          data-confirm="Data liga, tim, jadwal, skor, poster, dan berita lokal akan diperbarui dari server online ({{ $syncSourceHost }}). Cadangan lokal akan disimpan otomatis sebelum ditimpa. Lanjutkan?"
+                          data-confirm-title="Tarik Data dari Server Online?"
+                          data-confirm-btn="Ya, Sinkronkan Sekarang">
+                        @csrf
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs shadow-indigo-600/20 cursor-pointer">
+                            <i class="bi bi-arrow-repeat"></i> Tarik &amp; Sinkronkan dari Server Online
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @else
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-900 text-xs space-y-3">
+                <div class="flex items-start gap-2.5">
+                    <i class="bi bi-info-circle-fill text-amber-600 text-base shrink-0 mt-0.5"></i>
+                    <div>
+                        <strong>Belum Siap Sinkronisasi:</strong> {{ $syncDisabledReason }}
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <div class="p-3 rounded-xl bg-white/80 border border-amber-200/60">
+                        <div class="font-bold text-slate-800 mb-1">1. Di <code class="font-mono">.env</code> Server Online</div>
+                        <pre class="text-[11px] font-mono text-slate-700 overflow-x-auto">SYNC_EXPORT_TOKEN=token_acak_min_32_karakter</pre>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white/80 border border-amber-200/60">
+                        <div class="font-bold text-slate-800 mb-1">2. Di <code class="font-mono">.env</code> Laragon Lokal</div>
+                        <pre class="text-[11px] font-mono text-slate-700 overflow-x-auto">SYNC_SOURCE_URL=https://domain-online-anda.com
+SYNC_API_TOKEN=token_sama_dengan_online</pre>
+                    </div>
+                </div>
+                <div class="text-[11px] text-amber-800">
+                    Buat token aman 64 karakter hex lewat terminal: <code class="font-mono bg-white/70 px-1.5 py-0.5 rounded">php -r "echo bin2hex(random_bytes(32));"</code>
+                </div>
+            </div>
+        @endif
+    </div>
+@endif
 @endsection

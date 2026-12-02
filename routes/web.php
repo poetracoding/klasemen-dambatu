@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PosterController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\TimController;
 use App\Http\Controllers\ApiController;
+use App\Http\Controllers\ApiSyncController;
 use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\FcmController;
 use App\Http\Controllers\HomeController;
@@ -67,6 +68,11 @@ Route::get('/cetak/pertandingan/{id}', [PdfController::class, 'pertandingan'])->
 // Live HTML auto-update API endpoint (both paths supported)
 Route::get('/api/check-update', [ApiController::class, 'checkUpdate'])->name('api.check_update');
 Route::get('/api/check_update.php', [ApiController::class, 'checkUpdate']);
+
+// Sinkronisasi database satu arah (Online -> Lokal, dilindungi HMAC-SHA256 + timestamp)
+Route::get('/api/sync/export', [ApiSyncController::class, 'export'])
+    ->middleware('throttle:5,1')
+    ->name('api.sync.export');
 
 // FCM Web Push & PWA Manifest
 Route::get('/firebase-messaging-sw.js', [FcmController::class, 'serviceWorker'])->name('fcm.sw');
@@ -155,4 +161,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::post('/pengaturan/password', [PengaturanController::class, 'gantiPassword'])->name('pengaturan.ganti_password');
     Route::post('/pengaturan/backup', [PengaturanController::class, 'backup'])->name('pengaturan.backup');
     Route::post('/pengaturan/upload-db', [PengaturanController::class, 'uploadDb'])->name('pengaturan.upload_db');
+    Route::post('/pengaturan/sync-online', [PengaturanController::class, 'syncFromOnline'])
+        ->middleware('throttle:5,1')
+        ->name('pengaturan.sync_online');
 });

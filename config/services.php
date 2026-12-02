@@ -47,4 +47,12 @@ return [
         'credentials_path' => env('FCM_CREDENTIALS_PATH', storage_path('app/private/firebase-service-account.json')),
     ],
 
+    'sync' => [
+        'export_token' => (string) env('SYNC_EXPORT_TOKEN', ''),
+        'source_url' => rtrim((string) env('SYNC_SOURCE_URL', ''), '/'),
+        'api_token' => (string) env('SYNC_API_TOKEN', ''),
+        'max_clock_skew' => max(15, (int) env('SYNC_MAX_CLOCK_SKEW', 60)),
+        'timeout' => max(5, min(60, (int) env('SYNC_HTTP_TIMEOUT', 20))),
+    ],
+
 ];
