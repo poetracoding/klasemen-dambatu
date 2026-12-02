@@ -127,8 +127,13 @@
                                             <span title="Jumlah disukai"><i class="bi bi-heart-fill text-rose-500 mr-1"></i>{{ number_format($b->likes_count) }}</span>
                                         </div>
 
-                                        <div class="flex items-center gap-1">
+                                        <div class="flex flex-wrap items-center gap-1">
                                             @if ($b->isLive())
+                                                <button type="button" data-copy-berita-url="{{ route('berita.show', $b->slug) }}"
+                                                    class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-colors cursor-pointer">
+                                                    <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                                                    <span>Salin Tautan</span>
+                                                </button>
                                                 <a href="{{ route('berita.show', $b->slug) }}" target="_blank" class="inline-flex items-center p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 transition-colors" title="Buka Berita">
                                                     <i class="bi bi-box-arrow-up-right"></i>
                                                 </a>
@@ -163,16 +168,59 @@
             @endif
         </div>
     </div>
+<p id="berita-copy-status" role="status" class="sr-only"></p>
 @endsection
 
-@if (session()->has('berita_saved_draft'))
-    @section('scripts')
-        <script>
+@section('scripts')
+<script>
+    const beritaCopyStatus = document.getElementById('berita-copy-status');
+
+    document.querySelectorAll('[data-copy-berita-url]').forEach((button) => {
+        const label = button.querySelector('span');
+        let resetLabel;
+
+        button.addEventListener('click', async () => {
+            const url = button.dataset.copyBeritaUrl;
+
             try {
-                localStorage.removeItem(@js('dambatu:berita:' . auth()->id() . ':' . session('berita_saved_draft')));
+                if (navigator.clipboard) {
+                    await navigator.clipboard.writeText(url);
+                } else {
+                    const input = document.createElement('textarea');
+                    input.value = url;
+                    input.className = 'sr-only';
+                    input.readOnly = true;
+                    document.body.append(input);
+                    input.select();
+
+                    try {
+                        if (!document.execCommand('copy')) throw new Error('Copy failed');
+                    } finally {
+                        input.remove();
+                        button.focus();
+                    }
+                }
             } catch {
-                // Browser storage is optional.
+                window.prompt('Salin tautan berita secara manual:', url);
+                return;
             }
-        </script>
-    @endsection
-@endif
+
+            label.textContent = 'Tersalin!';
+            beritaCopyStatus.textContent = 'Tautan berita tersalin.';
+            clearTimeout(resetLabel);
+            resetLabel = setTimeout(() => {
+                label.textContent = 'Salin Tautan';
+                beritaCopyStatus.textContent = '';
+            }, 2000);
+        });
+    });
+
+    @if (session()->has('berita_saved_draft'))
+        try {
+            localStorage.removeItem(@js('dambatu:berita:' . auth()->id() . ':' . session('berita_saved_draft')));
+        } catch {
+            // Browser storage is optional.
+        }
+    @endif
+</script>
+@endsection
