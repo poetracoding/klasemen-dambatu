@@ -20,7 +20,14 @@
         ];
     }
     $leagueSlug = \Illuminate\Support\Str::slug($liga->nama_liga ?: 'liga') ?: 'liga';
-    $updatedLabel = now()->locale('id')->translatedFormat('d M Y, H:i') . ' WIB';
+    $updatedLabel = now()->locale('id')->translatedFormat('d M Y, H.i') . ' WIB';
+    $posterAsset = static function (string $relPath): ?string {
+        $full = public_path($relPath);
+        return is_file($full) ? (asset($relPath) . '?v=' . filemtime($full)) : null;
+    };
+    $spPlnLogoUrl = $posterAsset('assets/images/poster/logo-sp-pln.png');
+    $sahataLogoUrl = $posterAsset('assets/images/poster/logo-sahata.png');
+    $dominoAccentUrl = $posterAsset('assets/images/poster/domino-accent.png');
 @endphp
 <script>
 (() => {
@@ -36,6 +43,9 @@
     const updatedLabel = @js($updatedLabel);
     const leagueSlug = @js($leagueSlug);
     const logoUrl = @js($liga->appIconUrl());
+    const spPlnLogoUrl = @js($spPlnLogoUrl);
+    const sahataLogoUrl = @js($sahataLogoUrl);
+    const dominoAccentUrl = @js($dominoAccentUrl);
     const rows = @js($pngRows);
 
     function roundRectPath(ctx, x, y, w, h, r) {
@@ -59,52 +69,58 @@
         return out + '...';
     }
 
-    function drawPill(ctx, x, y, text, bg, border, color, font) {
-        ctx.font = font || '700 13px system-ui, -apple-system, sans-serif';
-        const padX = 11;
-        const height = 26;
-        const width = Math.ceil(ctx.measureText(text).width) + padX * 2;
-        roundRectPath(ctx, x, y, width, height, 13);
-        ctx.fillStyle = bg;
-        ctx.fill();
-        if (border) {
-            ctx.strokeStyle = border;
-            ctx.lineWidth = 1.25;
-            ctx.stroke();
-        }
-        ctx.fillStyle = color;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, x + padX, y + height / 2 + 0.5);
-        return width;
-    }
-
     function loadOptionalImage(url) {
         if (!url) return Promise.resolve(null);
         return new Promise((resolve) => {
             const img = new Image();
+            img.crossOrigin = 'anonymous';
             img.onload = () => resolve(img);
             img.onerror = () => resolve(null);
             img.src = url;
         });
     }
 
-    function drawLogoBox(ctx, img, x, y, size, radius) {
-        roundRectPath(ctx, x, y, size, size, radius);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        const pad = 8;
-        const maxSide = size - pad * 2;
-        const scale = Math.min(maxSide / (img.naturalWidth || size), maxSide / (img.naturalHeight || size));
-        const dw = Math.max(1, Math.round((img.naturalWidth || size) * scale));
-        const dh = Math.max(1, Math.round((img.naturalHeight || size) * scale));
-        const dx = x + Math.round((size - dw) / 2);
-        const dy = y + Math.round((size - dh) / 2);
+    function drawContainedImage(ctx, img, x, y, maxW, maxH, alignX = 'center', alignY = 'center') {
+        if (!img) return;
+        const iw = img.naturalWidth || maxW;
+        const ih = img.naturalHeight || maxH;
+        const scale = Math.min(maxW / iw, maxH / ih);
+        const dw = Math.max(1, Math.round(iw * scale));
+        const dh = Math.max(1, Math.round(ih * scale));
+        let dx = x + Math.round((maxW - dw) / 2);
+        let dy = y + Math.round((maxH - dh) / 2);
+        if (alignX === 'left') dx = x;
+        if (alignX === 'right') dx = x + (maxW - dw);
+        if (alignY === 'top') dy = y;
+        if (alignY === 'bottom') dy = y + (maxH - dh);
         ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    function drawFallbackEmblem(ctx, cx, cy, radius) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        const emGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+        emGrad.addColorStop(0, '#0284c7');
+        emGrad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = emGrad;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#facc15';
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 18px system-ui, -apple-system, sans-serif';
+        ctx.fillText('LIGA', cx, cy - 12);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 17px system-ui, -apple-system, sans-serif';
+        ctx.fillText('DAM BATU', cx, cy + 12);
     }
 
     function buildFilename() {
@@ -121,16 +137,23 @@
         }
 
         button.disabled = true;
-        const logoImg = await loadOptionalImage(logoUrl);
+        if (status) status.textContent = 'Menyiapkan poster klasemen PNG...';
+
+        const [logoImg, spPlnImg, sahataImg, dominoImg] = await Promise.all([
+            loadOptionalImage(logoUrl),
+            loadOptionalImage(spPlnLogoUrl),
+            loadOptionalImage(sahataLogoUrl),
+            loadOptionalImage(dominoAccentUrl),
+        ]);
 
         const width = 1200;
         const showChampion = leagueStatus === 'selesai' && rows.length > 0;
-        const headerHeight = 210 + (showChampion ? 76 : 0);
-        const cardX = 44;
-        const cardW = 1112;
-        const tableHeaderH = 56;
-        const rowH = 68;
-        const footerH = 76;
+        const headerHeight = 248 + (showChampion ? 76 : 0);
+        const cardX = 42;
+        const cardW = 1116;
+        const tableHeaderH = 54;
+        const rowH = 66;
+        const footerH = 88;
         const cardH = tableHeaderH + (rows.length * rowH);
         const height = headerHeight + cardH + footerH;
 
@@ -144,79 +167,207 @@
             return;
         }
 
-        // Background
+        // 1. Deep Crimson Esports Background
         const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-        bgGrad.addColorStop(0, '#0f172a');
-        bgGrad.addColorStop(0.45, '#1e1b4b');
-        bgGrad.addColorStop(1, '#172554');
+        bgGrad.addColorStop(0, '#5a050c');
+        bgGrad.addColorStop(0.22, '#990d1b');
+        bgGrad.addColorStop(0.6, '#640710');
+        bgGrad.addColorStop(1, '#330308');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, width, height);
 
-        // Top accent bar
-        const accentGrad = ctx.createLinearGradient(0, 0, width, 0);
-        accentGrad.addColorStop(0, '#4f46e5');
-        accentGrad.addColorStop(1, '#f59e0b');
-        ctx.fillStyle = accentGrad;
-        ctx.fillRect(0, 0, width, 10);
+        // Diagonal geometric overlays for dynamic sports poster feel
+        ctx.save();
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(480, 0);
+        ctx.lineTo(280, 320);
+        ctx.lineTo(0, 320);
+        ctx.closePath();
+        ctx.fill();
 
-        // Header badges
-        drawPill(ctx, 44, 38, 'KLASEMEN RESMI', 'rgba(99, 102, 241, 0.25)', 'rgba(165, 180, 252, 0.45)', '#e0e7ff', '800 13px system-ui, -apple-system, sans-serif');
-        if (totalMatch > 0) {
-            const progText = totalSelesai + ' / ' + totalMatch + ' Laga Selesai';
-            ctx.font = '700 13px system-ui, -apple-system, sans-serif';
-            const progW = Math.ceil(ctx.measureText(progText).width) + 22;
-            drawPill(ctx, width - 44 - progW, 38, progText, 'rgba(16, 185, 129, 0.2)', 'rgba(110, 231, 183, 0.4)', '#a7f3d0', '700 13px system-ui, -apple-system, sans-serif');
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(640, 0);
+        ctx.lineTo(940, 0);
+        ctx.lineTo(790, 290);
+        ctx.lineTo(490, 290);
+        ctx.closePath();
+        ctx.fill();
+
+        // Halftone dot matrix on top-right
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        for (let gx = width - 290; gx < width - 16; gx += 16) {
+            for (let gy = 20; gy < 280; gy += 16) {
+                ctx.beginPath();
+                ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
+        ctx.restore();
 
-        // Title & subtitle (+ optional uploaded logo)
-        let titleX = 44;
+        // Subtle gold/crimson top accent line
+        const topLine = ctx.createLinearGradient(0, 0, width, 0);
+        topLine.addColorStop(0, '#dc2626');
+        topLine.addColorStop(0.5, '#facc15');
+        topLine.addColorStop(1, '#dc2626');
+        ctx.fillStyle = topLine;
+        ctx.fillRect(0, 0, width, 6);
+
+        // 2. Left Emblem (Uploaded App Logo or Fallback)
         if (logoImg) {
-            drawLogoBox(ctx, logoImg, 44, 82, 72, 16);
-            titleX = 132;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+            ctx.shadowBlur = 18;
+            ctx.shadowOffsetY = 6;
+            drawContainedImage(ctx, logoImg, 36, 36, 162, 162, 'center', 'center');
+            ctx.restore();
+        } else {
+            drawFallbackEmblem(ctx, 116, 116, 68);
         }
+
+        // 3. Center-Left Title Block
+        const titleX = 218;
+
+        // Slanted "KLASEMEN RESMI" ribbon badge
+        ctx.save();
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.moveTo(titleX + 6, 46);
+        ctx.lineTo(titleX + 166, 46);
+        ctx.lineTo(titleX + 158, 72);
+        ctx.lineTo(titleX - 2, 72);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('KLASEMEN RESMI', titleX + 14, 59.5);
+        ctx.restore();
+
+        // Main League Title
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 48px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 40px system-ui, -apple-system, sans-serif';
-        ctx.fillText(fitText(ctx, String(leagueName).toUpperCase(), width - titleX - 44), titleX, 120);
+        ctx.fillText(fitText(ctx, String(leagueName).toUpperCase(), 475), titleX, 126);
+        ctx.restore();
 
-        const subtitleParts = [];
-        if (season) subtitleParts.push('Musim ' + season);
-        subtitleParts.push('3 Poin Menang');
-        subtitleParts.push('0 Kalah');
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '600 18px system-ui, -apple-system, sans-serif';
-        ctx.fillText(fitText(ctx, subtitleParts.join('  ·  '), width - titleX - 44), titleX, 154);
+        // Subtitle: MUSIM + 3 poin menang · 0 poin kalah
+        let subCursorX = titleX;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        if (season) {
+            const seasonText = 'MUSIM ' + String(season).toUpperCase();
+            ctx.fillStyle = '#facc15';
+            ctx.font = '800 17px system-ui, -apple-system, sans-serif';
+            ctx.fillText(seasonText, subCursorX, 158);
+            subCursorX += ctx.measureText(seasonText).width + 14;
+        }
+        ctx.fillStyle = '#fecdd3';
+        ctx.font = '600 15px system-ui, -apple-system, sans-serif';
+        ctx.fillText('3 poin menang · 0 poin kalah', subCursorX, 158);
 
-        // Champion banner when league finished
+        // Progress bar + laga selesai counter
+        if (totalMatch > 0) {
+            const barX = titleX;
+            const barY = 182;
+            const barW = 264;
+            const barH = 7;
+            const ratio = Math.max(0, Math.min(1, totalSelesai / totalMatch));
+
+            roundRectPath(ctx, barX, barY, barW, barH, 4);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.fill();
+
+            if (ratio > 0) {
+                const fillW = Math.max(10, Math.round(barW * ratio));
+                const barGrad = ctx.createLinearGradient(barX, barY, barX + fillW, barY);
+                barGrad.addColorStop(0, '#facc15');
+                barGrad.addColorStop(1, '#fb7185');
+                roundRectPath(ctx, barX, barY, fillW, barH, 4);
+                ctx.fillStyle = barGrad;
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 14px system-ui, -apple-system, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(totalSelesai + ' / ' + totalMatch + ' laga selesai', barX + barW + 14, barY + barH / 2);
+        }
+
+        // 4. Top-Right Partner Logos (SP PLN + SAHATA)
+        if (spPlnImg) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 10;
+            drawContainedImage(ctx, spPlnImg, 706, 18, 92, 74, 'center', 'center');
+            ctx.restore();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 10.5px system-ui, -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText('DPC SP', 752, 106);
+            ctx.fillStyle = '#fecdd3';
+            ctx.font = '700 10px system-ui, -apple-system, sans-serif';
+            ctx.fillText('UP3 PEMATANGSIANTAR', 752, 119);
+        }
+
+        if (sahataImg) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 10;
+            drawContainedImage(ctx, sahataImg, 835, 16, 260, 102, 'left', 'center');
+            ctx.restore();
+        }
+
+        // Optional Champion Banner when league finished
         if (showChampion) {
             const winner = rows[0];
-            const champY = 186;
-            const champGrad = ctx.createLinearGradient(44, champY, width - 44, champY);
-            champGrad.addColorStop(0, '#fbbf24');
+            const champY = 228;
+            const champGrad = ctx.createLinearGradient(cardX, champY, cardX + cardW, champY);
+            champGrad.addColorStop(0, '#fde047');
             champGrad.addColorStop(1, '#f59e0b');
-            roundRectPath(ctx, 44, champY, cardW, 66, 14);
+            roundRectPath(ctx, cardX, champY, cardW, 64, 14);
             ctx.fillStyle = champGrad;
             ctx.fill();
 
             ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = '#78350f';
             ctx.font = '800 12px system-ui, -apple-system, sans-serif';
-            ctx.fillText('JUARA LIGA DAM BATU', 66, champY + 23);
+            ctx.fillText('JUARA LIGA DAM BATU', cardX + 22, champY + 23);
 
             ctx.fillStyle = '#0f172a';
-            ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+            ctx.font = '900 22px system-ui, -apple-system, sans-serif';
             const champLabel = winner.nama_tim + ' (' + winner.pemain1 + ' & ' + winner.pemain2 + ')';
-            ctx.fillText(fitText(ctx, champLabel, cardW - 240), 66, champY + 49);
+            ctx.fillText(fitText(ctx, champLabel, cardW - 240), cardX + 22, champY + 49);
 
             ctx.textAlign = 'right';
-            ctx.font = '800 18px system-ui, -apple-system, sans-serif';
+            ctx.font = '900 19px system-ui, -apple-system, sans-serif';
             const sbSigned = (winner.sb > 0 ? '+' : '') + winner.sb;
-            ctx.fillText(winner.pts + ' PTS  (' + sbSigned + ')', width - 66, champY + 42);
+            ctx.fillText(winner.pts + ' PTS  (' + sbSigned + ')', cardX + cardW - 22, champY + 42);
         }
 
-        // Table card container with rounded clip
+        // 5. Table Card Container
         const cardY = headerHeight;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 18);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+
         ctx.save();
         roundRectPath(ctx, cardX, cardY, cardW, cardH, 18);
         ctx.clip();
@@ -226,26 +377,29 @@
 
         const cols = [
             { key: 'pos', label: 'POS', w: 78, align: 'center' },
-            { key: 'tim', label: 'TIM & PEMAIN', w: 458, align: 'left' },
-            { key: 'mp', label: 'MP', w: 74, align: 'center' },
-            { key: 'w', label: 'W', w: 70, align: 'center' },
-            { key: 'l', label: 'L', w: 70, align: 'center' },
-            { key: 'bm', label: '+', w: 82, align: 'center', color: '#6ee7b7' },
-            { key: 'bk', label: '-', w: 82, align: 'center', color: '#fda4af' },
-            { key: 'sb', label: 'Δ', w: 88, align: 'center' },
-            { key: 'pts', label: 'PTS', w: 110, align: 'center', isPts: true },
+            { key: 'tim', label: 'TIM & PEMAIN', w: 462, align: 'left' },
+            { key: 'mp', label: 'MP', w: 72, align: 'center' },
+            { key: 'w', label: 'W', w: 68, align: 'center' },
+            { key: 'l', label: 'L', w: 68, align: 'center' },
+            { key: 'bm', label: '+', w: 82, align: 'center' },
+            { key: 'bk', label: '-', w: 82, align: 'center' },
+            { key: 'sb', label: 'Δ', w: 90, align: 'center' },
+            { key: 'pts', label: 'PTS', w: 114, align: 'center', isPts: true },
         ];
 
-        // Table header
-        ctx.fillStyle = '#1e293b';
+        // Crimson Table Header + Gold PTS Cell
+        ctx.fillStyle = '#7a0b15';
         ctx.fillRect(cardX, cardY, cardW, tableHeaderH);
         let colX = cardX;
         cols.forEach((col) => {
             if (col.isPts) {
-                ctx.fillStyle = '#312e81';
+                const ptsHeadGrad = ctx.createLinearGradient(colX, cardY, colX, cardY + tableHeaderH);
+                ptsHeadGrad.addColorStop(0, '#fde047');
+                ptsHeadGrad.addColorStop(1, '#facc15');
+                ctx.fillStyle = ptsHeadGrad;
                 ctx.fillRect(colX, cardY, col.w, tableHeaderH);
             }
-            ctx.fillStyle = col.color || '#e2e8f0';
+            ctx.fillStyle = col.isPts ? '#1e293b' : '#ffffff';
             ctx.font = '800 14px system-ui, -apple-system, sans-serif';
             ctx.textBaseline = 'middle';
             if (col.align === 'left') {
@@ -262,43 +416,46 @@
         rows.forEach((row, index) => {
             const ry = cardY + tableHeaderH + index * rowH;
             const isLeader = row.pos === 1 && row.mp > 0;
-            ctx.fillStyle = isLeader ? '#fffbeb' : (index % 2 === 1 ? '#f8fafc' : '#ffffff');
+            ctx.fillStyle = isLeader ? '#fef9c3' : (index % 2 === 1 ? '#fff5f6' : '#ffffff');
             ctx.fillRect(cardX, ry, cardW, rowH);
-
-            if (isLeader) {
-                ctx.fillStyle = '#f59e0b';
-                ctx.fillRect(cardX, ry, 5, rowH);
-            }
 
             // Divider
             if (index > 0) {
-                ctx.fillStyle = '#e2e8f0';
+                ctx.fillStyle = '#f1e4e6';
                 ctx.fillRect(cardX, ry, cardW, 1);
             }
 
-            // PTS column background
-            const ptsColX = cardX + cardW - 110;
-            ctx.fillStyle = isLeader ? '#fef3c7' : '#f1f5f9';
-            ctx.fillRect(ptsColX, ry + (index > 0 ? 1 : 0), 110, rowH - (index > 0 ? 1 : 0));
+            // PTS column highlight
+            const ptsColX = cardX + cardW - 114;
+            ctx.fillStyle = isLeader ? '#fef08a' : (index % 2 === 1 ? '#fceef0' : '#f8fafc');
+            ctx.fillRect(ptsColX, ry + (index > 0 ? 1 : 0), 114, rowH - (index > 0 ? 1 : 0));
 
             let x = cardX;
-            // POS
+            // POS badge (slanted/clean like reference poster)
             const posCenterX = x + 39;
             const posCenterY = ry + rowH / 2;
             if (row.pos >= 1 && row.pos <= 3) {
-                const badgeBg = row.pos === 1 ? '#fef3c7' : (row.pos === 2 ? '#e2e8f0' : '#ffedd5');
-                const badgeText = row.pos === 1 ? '#92400e' : (row.pos === 2 ? '#334155' : '#9a3412');
-                roundRectPath(ctx, posCenterX - 18, posCenterY - 18, 36, 36, 10);
+                const badgeBg = row.pos === 1 ? '#facc15' : (row.pos === 2 ? '#dbeafe' : '#ffedd5');
+                const badgeText = row.pos === 1 ? '#422006' : (row.pos === 2 ? '#1e40af' : '#9a3412');
+                ctx.save();
                 ctx.fillStyle = badgeBg;
+                ctx.beginPath();
+                ctx.moveTo(posCenterX - 15, posCenterY - 17);
+                ctx.lineTo(posCenterX + 19, posCenterY - 17);
+                ctx.lineTo(posCenterX + 15, posCenterY + 17);
+                ctx.lineTo(posCenterX - 19, posCenterY + 17);
+                ctx.closePath();
                 ctx.fill();
+                ctx.restore();
+
                 ctx.fillStyle = badgeText;
-                ctx.font = '800 16px system-ui, -apple-system, sans-serif';
+                ctx.font = '900 16px system-ui, -apple-system, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(String(row.pos), posCenterX, posCenterY + 1);
             } else {
-                ctx.fillStyle = '#64748b';
-                ctx.font = '700 15px system-ui, -apple-system, sans-serif';
+                ctx.fillStyle = '#334155';
+                ctx.font = '800 15px system-ui, -apple-system, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(String(row.pos), posCenterX, posCenterY + 1);
@@ -307,39 +464,36 @@
 
             // TIM & PEMAIN
             const timStartX = x + 18;
-            const timMaxArea = 458 - 32;
+            const timMaxArea = 462 - 30;
             const showStreak = row.badge_recent && row.streak_count >= 2 && (row.streak_type === 'W' || row.streak_type === 'L');
             const badges = [];
-            if (isLeader) {
-                badges.push({ text: '#1', bg: '#fef3c7', border: '#fcd34d', color: '#92400e' });
-            }
             if (showStreak) {
                 badges.push({
                     text: (row.streak_type === 'W' ? '▲ ' : '▼ ') + row.streak_count + (row.streak_type === 'W' ? 'M' : 'K'),
-                    bg: row.streak_type === 'W' ? '#ecfdf5' : '#fff1f2',
-                    border: row.streak_type === 'W' ? '#a7f3d0' : '#fecdd3',
-                    color: row.streak_type === 'W' ? '#047857' : '#be123c',
+                    bg: row.streak_type === 'W' ? '#dcfce7' : '#ffe4e6',
+                    border: row.streak_type === 'W' ? '#86efac' : '#fda4af',
+                    color: row.streak_type === 'W' ? '#15803d' : '#be123c',
                 });
             }
 
             let reservedBadgesW = 0;
             ctx.font = '800 11px system-ui, -apple-system, sans-serif';
             badges.forEach((b) => {
-                reservedBadgesW += Math.ceil(ctx.measureText(b.text).width) + 20;
+                reservedBadgesW += Math.ceil(ctx.measureText(b.text).width) + 22;
             });
 
-            ctx.font = '800 18px system-ui, -apple-system, sans-serif';
-            const teamNameText = fitText(ctx, row.nama_tim, Math.max(140, timMaxArea - reservedBadgesW));
+            ctx.font = '900 17px system-ui, -apple-system, sans-serif';
+            const teamNameText = fitText(ctx, String(row.nama_tim).toUpperCase(), Math.max(150, timMaxArea - reservedBadgesW));
             ctx.fillStyle = '#0f172a';
             ctx.textAlign = 'left';
             ctx.textBaseline = 'alphabetic';
-            ctx.fillText(teamNameText, timStartX, ry + 30);
+            ctx.fillText(teamNameText, timStartX, ry + 29);
 
             let badgeCursorX = timStartX + Math.ceil(ctx.measureText(teamNameText).width) + 10;
             badges.forEach((b) => {
                 ctx.font = '800 11px system-ui, -apple-system, sans-serif';
                 const bw = Math.ceil(ctx.measureText(b.text).width) + 14;
-                roundRectPath(ctx, badgeCursorX, ry + 14, bw, 20, 6);
+                roundRectPath(ctx, badgeCursorX, ry + 13, bw, 20, 6);
                 ctx.fillStyle = b.bg;
                 ctx.fill();
                 ctx.strokeStyle = b.border;
@@ -348,34 +502,34 @@
                 ctx.fillStyle = b.color;
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(b.text, badgeCursorX + 7, ry + 24.5);
+                ctx.fillText(b.text, badgeCursorX + 7, ry + 23.5);
                 badgeCursorX += bw + 6;
             });
 
-            const playersText = [row.pemain1, row.pemain2].filter(Boolean).join(' & ');
+            const playersText = [row.pemain1, row.pemain2].filter(Boolean).join(' & ').toUpperCase();
             if (playersText) {
-                ctx.font = '500 13px system-ui, -apple-system, sans-serif';
+                ctx.font = '600 11.5px system-ui, -apple-system, sans-serif';
                 ctx.fillStyle = '#64748b';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'alphabetic';
-                ctx.fillText(fitText(ctx, playersText, timMaxArea), timStartX, ry + 51);
+                ctx.fillText(fitText(ctx, playersText, timMaxArea), timStartX, ry + 49);
             }
-            x += 458;
+            x += 462;
 
             // Numeric stats
             const stats = [
-                { val: String(row.mp), w: 74, color: '#334155', font: '600 17px ui-monospace, SFMono-Regular, Menlo, monospace' },
-                { val: String(row.w), w: 70, color: '#059669', font: '700 17px ui-monospace, SFMono-Regular, Menlo, monospace' },
-                { val: String(row.l), w: 70, color: '#e11d48', font: '600 17px ui-monospace, SFMono-Regular, Menlo, monospace' },
-                { val: String(row.bm), w: 82, color: '#047857', font: '700 17px ui-monospace, SFMono-Regular, Menlo, monospace' },
-                { val: String(row.bk), w: 82, color: '#e11d48', font: '700 17px ui-monospace, SFMono-Regular, Menlo, monospace' },
+                { val: String(row.mp), w: 72, color: '#1e293b', font: '700 16px system-ui, -apple-system, sans-serif' },
+                { val: String(row.w), w: 68, color: '#15803d', font: '800 16px system-ui, -apple-system, sans-serif' },
+                { val: String(row.l), w: 68, color: '#dc2626', font: '700 16px system-ui, -apple-system, sans-serif' },
+                { val: String(row.bm), w: 82, color: '#15803d', font: '800 16px system-ui, -apple-system, sans-serif' },
+                { val: String(row.bk), w: 82, color: '#dc2626', font: '800 16px system-ui, -apple-system, sans-serif' },
                 {
                     val: (row.sb > 0 ? '+' : '') + row.sb,
-                    w: 88,
-                    color: row.sb > 0 ? '#047857' : (row.sb < 0 ? '#e11d48' : '#64748b'),
-                    font: '700 17px ui-monospace, SFMono-Regular, Menlo, monospace',
+                    w: 90,
+                    color: row.sb > 0 ? '#15803d' : (row.sb < 0 ? '#dc2626' : '#64748b'),
+                    font: '800 16px system-ui, -apple-system, sans-serif',
                 },
-                { val: String(row.pts), w: 110, color: '#0f172a', font: '800 22px ui-monospace, SFMono-Regular, Menlo, monospace' },
+                { val: String(row.pts), w: 114, color: '#0f172a', font: '900 22px system-ui, -apple-system, sans-serif' },
             ];
 
             stats.forEach((st) => {
@@ -390,23 +544,45 @@
 
         ctx.restore();
 
-        // Card border
+        // Crisp card outer stroke
         roundRectPath(ctx, cardX, cardY, cardW, cardH, 18);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Footer
-        const footerY = cardY + cardH + 42;
+        // 6. Decorative 2 Dominoes Illustration (top-right accent resting cleanly above PTS column)
+        if (dominoImg) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 6;
+            drawContainedImage(ctx, dominoImg, width - 216, 102, 168, 152, 'center', 'bottom');
+            ctx.restore();
+        }
+
+        // 7. Footer
+        const footerTopY = cardY + cardH + 34;
         ctx.textBaseline = 'alphabetic';
-        ctx.font = '600 14px system-ui, -apple-system, sans-serif';
-        ctx.fillStyle = '#cbd5e1';
         ctx.textAlign = 'left';
-        ctx.fillText('Tiebreaker: PTS -> W -> Δ -> (+) -> H2H', 44, footerY);
+
+        const tiePrefix = 'Urutan tiebreaker:  ';
+        ctx.font = '600 13px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#fda4af';
+        ctx.fillText(tiePrefix, cardX, footerTopY);
+        const tiePrefixW = ctx.measureText(tiePrefix).width;
+
+        ctx.font = '800 13px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('PTS → W → Δ → (+) → H2H', cardX + tiePrefixW, footerTopY);
+
+        ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = 'rgba(255, 228, 230, 0.78)';
+        ctx.fillText('MP Main · W Menang · L Kalah · Δ Selisih · PTS Poin', cardX, footerTopY + 22);
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText('Diperbarui: ' + updatedLabel, width - 44, footerY);
+        ctx.font = '600 13.5px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#fecdd3';
+        ctx.fillText('Diperbarui ' + updatedLabel, cardX + cardW, footerTopY + 4);
 
         canvas.toBlob((blob) => {
             button.disabled = false;
@@ -423,7 +599,7 @@
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            if (status) status.textContent = 'Gambar klasemen PNG berhasil diunduh.';
+            if (status) status.textContent = 'Poster klasemen PNG berhasil diunduh.';
         }, 'image/png');
     });
 })();

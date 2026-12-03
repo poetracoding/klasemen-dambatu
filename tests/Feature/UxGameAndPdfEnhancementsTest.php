@@ -103,6 +103,9 @@ class UxGameAndPdfEnhancementsTest extends TestCase
         $res->assertSee('dark:text-amber-300', false);
         $res->assertSee('mobile-bottom-nav', false);
         $res->assertSee(route('perbandingan'), false);
+        $res->assertSee('logo-sp-pln.png', false);
+        $res->assertSee('logo-sahata.png', false);
+        $res->assertSee('domino-accent.png', false);
     }
 
     public function test_head_to_head_perbandingan_works_safely_and_validates_inputs(): void
