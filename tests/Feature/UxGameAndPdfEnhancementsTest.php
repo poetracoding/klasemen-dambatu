@@ -103,6 +103,7 @@ class UxGameAndPdfEnhancementsTest extends TestCase
         $res->assertSee('dark:text-amber-300', false);
         $res->assertSee('mobile-bottom-nav', false);
         $res->assertSee(route('perbandingan'), false);
+        $res->assertSee('logo-liga-dambatu.png', false);
         $res->assertSee('logo-sp-pln.png', false);
         $res->assertSee('logo-sahata.png', false);
         $res->assertSee('domino-accent.png', false);

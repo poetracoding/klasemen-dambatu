@@ -25,6 +25,7 @@
         $full = public_path($relPath);
         return is_file($full) ? (asset($relPath) . '?v=' . filemtime($full)) : null;
     };
+    $defaultLigaLogoUrl = $posterAsset('assets/images/poster/logo-liga-dambatu.png');
     $spPlnLogoUrl = $posterAsset('assets/images/poster/logo-sp-pln.png');
     $sahataLogoUrl = $posterAsset('assets/images/poster/logo-sahata.png');
     $dominoAccentUrl = $posterAsset('assets/images/poster/domino-accent.png');
@@ -42,7 +43,7 @@
     const totalSelesai = @js((int) ($totalSelesai ?? 0));
     const updatedLabel = @js($updatedLabel);
     const leagueSlug = @js($leagueSlug);
-    const logoUrl = @js($liga->appIconUrl());
+    const logoUrl = @js($liga->appIconUrl() ?: $defaultLigaLogoUrl);
     const spPlnLogoUrl = @js($spPlnLogoUrl);
     const sahataLogoUrl = @js($sahataLogoUrl);
     const dominoAccentUrl = @js($dominoAccentUrl);
