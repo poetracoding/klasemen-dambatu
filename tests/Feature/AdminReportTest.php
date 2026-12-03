@@ -222,4 +222,18 @@ class AdminReportTest extends TestCase
         $this->assertStringContainsString('Dicky &amp; Maman', $pdfHtml);
         $this->assertStringContainsString('Josep &amp; Brelly', $pdfHtml);
     }
+
+    public function test_report_renders_daily_group_png_export_button_and_script(): void
+    {
+        $admin = $this->createAdmin();
+        $this->seedReportFixture();
+
+        $res = $this->actingAs($admin)->get('/admin/pengaturan/report?periode=harian&tanggal=2026-11-20');
+        $res->assertStatus(200);
+        $res->assertSee('data-download-daily-report-png="2026-11-20"', false);
+        $res->assertSee('Unduh PNG');
+        $res->assertSee('REKAP HASIL HARIAN', false);
+        $res->assertSee('rekap-harian-', false);
+        $res->assertSee('logo-liga-dambatu.png', false);
+    }
 }

@@ -178,9 +178,18 @@
                         <i class="bi bi-calendar-check text-indigo-600"></i>
                         <span>{{ \App\Http\Controllers\Admin\ReportController::formatTanggalId($ymd) }}</span>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                        {{ $dayMatches->count() }} Pertandingan
-                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            {{ $dayMatches->count() }} Pertandingan
+                        </span>
+                        <button type="button"
+                            data-download-daily-report-png="{{ $ymd }}"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
+                            title="Unduh Poster Rekap Hasil Harian PNG">
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span>Unduh PNG</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -370,4 +379,5 @@
 
 @section('scripts')
 @include('partials.match_result_download')
+@include('partials.report_harian_png_download')
 @endsection
