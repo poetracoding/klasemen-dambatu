@@ -82,7 +82,45 @@ class BeritaController extends Controller
             ->limit(4)
             ->get();
 
-        return view('berita_detail', compact('liga', 'berita', 'isLiked', 'userReaction', 'reactionCounts', 'beritaTerkait'));
+        $todayStart = now()->startOfDay();
+        $todayEnd = now()->endOfDay();
+
+        $beritaTrendingHariIni = Berita::published()
+            ->where(function ($q) use ($todayStart, $todayEnd) {
+                $q->whereBetween('published_at', [$todayStart, $todayEnd])
+                    ->orWhere(function ($sub) use ($todayStart, $todayEnd) {
+                        $sub->whereNull('published_at')
+                            ->whereBetween('created_at', [$todayStart, $todayEnd]);
+                    });
+            })
+            ->orderByRaw('(views_count + likes_count * 3) DESC')
+            ->orderByDesc('views_count')
+            ->orderByDesc('likes_count')
+            ->orderByDesc('published_at')
+            ->limit(5)
+            ->get();
+
+        $trendingIsToday = $beritaTrendingHariIni->isNotEmpty();
+        if (!$trendingIsToday) {
+            $beritaTrendingHariIni = Berita::published()
+                ->orderByRaw('(views_count + likes_count * 3) DESC')
+                ->orderByDesc('views_count')
+                ->orderByDesc('likes_count')
+                ->orderByDesc('published_at')
+                ->limit(5)
+                ->get();
+        }
+
+        return view('berita_detail', compact(
+            'liga',
+            'berita',
+            'isLiked',
+            'userReaction',
+            'reactionCounts',
+            'beritaTerkait',
+            'beritaTrendingHariIni',
+            'trendingIsToday'
+        ));
     }
 
     public function toggleLike(Request $request, string $slug)

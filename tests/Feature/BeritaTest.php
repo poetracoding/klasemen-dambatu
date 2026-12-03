@@ -553,4 +553,41 @@ class BeritaTest extends TestCase
             ->assertStatus(422)
             ->assertJson(['success' => false]);
     }
+
+    public function test_berita_detail_displays_trending_today_section_ranked_by_engagement(): void
+    {
+        $admin = $this->createAdmin();
+        $liga = Liga::current();
+
+        $lowToday = Berita::create([
+            'liga_id' => $liga->id,
+            'user_id' => $admin->id,
+            'judul' => 'Berita Hari Ini Biasa',
+            'slug' => 'berita-hari-ini-biasa',
+            'kategori' => 'Berita',
+            'isi' => 'Konten biasa.',
+            'status' => 'published',
+            'published_at' => now()->subMinutes(10),
+            'views_count' => 2,
+            'likes_count' => 0,
+        ]);
+
+        Berita::create([
+            'liga_id' => $liga->id,
+            'user_id' => $admin->id,
+            'judul' => 'Berita Viral Hari Ini',
+            'slug' => 'berita-viral-hari-ini',
+            'kategori' => 'Rekap Laga',
+            'isi' => 'Konten paling ramai dibaca hari ini.',
+            'status' => 'published',
+            'published_at' => now()->subMinutes(5),
+            'views_count' => 80,
+            'likes_count' => 15,
+        ]);
+
+        $res = $this->get('/berita/' . $lowToday->slug);
+        $res->assertStatus(200);
+        $res->assertSee('Berita Trending Hari Ini');
+        $res->assertSeeInOrder(['Berita Trending Hari Ini', 'Berita Viral Hari Ini', 'Berita Hari Ini Biasa']);
+    }
 }

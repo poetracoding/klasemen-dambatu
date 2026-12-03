@@ -85,6 +85,56 @@
                 </div>
             @endif
         </div>
+
+        <!-- Berita Trending Hari Ini -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="bi bi-fire text-rose-500" aria-hidden="true"></i> Berita Trending Hari Ini
+                </h2>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/35">
+                    {{ !empty($trendingIsToday) ? 'Hari Ini' : 'Populer' }}
+                </span>
+            </div>
+
+            @if (!isset($beritaTrendingHariIni) || $beritaTrendingHariIni->isEmpty())
+                <div class="text-xs text-slate-400 py-4 text-center">Belum ada berita trending hari ini.</div>
+            @else
+                <div class="space-y-3.5">
+                    @foreach ($beritaTrendingHariIni as $idx => $trendItem)
+                        @php
+                            $rank = $idx + 1;
+                            $isCurrent = $trendItem->id === $berita->id;
+                            $rankClass = match ($rank) {
+                                1 => 'bg-gradient-to-br from-rose-500 to-amber-500 text-white shadow-xs',
+                                2 => 'bg-amber-100 dark:bg-amber-500/25 text-amber-800 dark:text-amber-300',
+                                3 => 'bg-indigo-100 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300',
+                                default => 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
+                            };
+                        @endphp
+                        <a href="{{ route('berita.show', $trendItem->slug) }}"
+                           class="flex items-start gap-3 group rounded-xl p-1.5 -mx-1.5 transition-colors {{ $isCurrent ? 'bg-indigo-50/70 dark:bg-indigo-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 mt-0.5 {{ $rankClass }}">
+                                {{ $rank }}
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                                    {{ $trendItem->kategori }}
+                                </div>
+                                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
+                                    {{ $trendItem->judul }}
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 font-mono flex items-center gap-2">
+                                    <span><i class="bi bi-eye" aria-hidden="true"></i> {{ (int) $trendItem->views_count }}</span>
+                                    <span>&middot;</span>
+                                    <span><i class="bi bi-heart-fill text-rose-400" aria-hidden="true"></i> {{ (int) $trendItem->likes_count }}</span>
+                                </div>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
     </aside>
 </div>
 @endsection
