@@ -68,7 +68,7 @@
                     if (isDark) {
                         icon.className = 'theme-toggle-icon bi bi-sun-fill text-amber-400 text-base';
                     } else {
-                        icon.className = 'theme-toggle-icon bi bi-moon-stars-fill text-indigo-500 text-base';
+                        icon.className = 'theme-toggle-icon bi bi-moon-stars-fill text-[#990d1b] text-base';
                     }
                 });
                 document.querySelectorAll('.theme-toggle-text').forEach(function (el) {
@@ -133,7 +133,7 @@
     <script>window.BASE_URL = '{{ url('/') }}';</script>
 </head>
 <body class="min-h-full flex flex-col text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 antialiased font-sans transition-colors duration-200" data-area="public">
-<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-bold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#990d1b] focus:text-white focus:text-xs focus:font-bold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-300">
     Langsung ke konten utama
 </a>
 @php
@@ -142,19 +142,20 @@
 @endphp
 
 <!-- Public Navigation -->
-<nav class="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors">
+<nav class="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-stone-200/90 dark:border-slate-800 shadow-xs transition-colors">
+    <div class="h-[3px] w-full crimson-accent-bar" aria-hidden="true"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between gap-4 h-16">
             <!-- Brand -->
             @php $_navAppIcon = ($liga ?? \App\Models\Liga::current())->appIconUrl(); @endphp
-            <a class="flex items-center gap-2.5 font-bold text-base xl:text-lg text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors whitespace-nowrap shrink-0" href="{{ route('home') }}">
+            <a class="flex items-center gap-2.5 font-bold text-base xl:text-lg text-slate-900 dark:text-white hover:text-[#990d1b] dark:hover:text-rose-300 transition-colors whitespace-nowrap shrink-0" href="{{ route('home') }}">
                 @if ($_navAppIcon)
-                    <span class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+                    <span class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
                         <img src="{{ $_navAppIcon }}" alt="Icon" class="w-full h-full object-contain p-1">
                     </span>
                 @else
-                    <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
-                        <i class="bi bi-grid-3x3-gap-fill text-lg"></i>
+                    <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#5a050c] to-[#990d1b] flex items-center justify-center text-amber-300 shadow-md shadow-rose-900/20 shrink-0">
+                        <i class="bi bi-grid-3x3-gap-fill text-lg" aria-hidden="true"></i>
                     </span>
                 @endif
                 <span class="tracking-tight">{{ $liga->nama_liga ?? 'Liga Dam Batu' }}</span>
@@ -183,7 +184,7 @@
                 @endphp
                 @foreach ($navItems as $item)
                     @php $active = request()->routeIs($item['pattern'] ?? $item['route']); @endphp
-                    <a class="flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all {{ $active ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60' }}" href="{{ route($item['route']) }}">
+                    <a class="flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all {{ $active ? 'bg-rose-50 dark:bg-rose-950/60 text-[#990d1b] dark:text-rose-300 font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-[#990d1b] dark:hover:text-white hover:bg-rose-50/50 dark:hover:bg-slate-800/60' }}" href="{{ route($item['route']) }}">
                         <i class="bi {{ $item['icon'] }} text-base shrink-0"></i>
                         <span>{{ $item['label'] }}</span>
                     </a>
@@ -192,7 +193,7 @@
                 <!-- Dropdown Game Publik -->
                 <div class="relative shrink-0" id="publicGameDropdownWrap">
                     <button type="button" id="publicGameDropdownBtn"
-                        class="flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer {{ $isGameActive ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60' }}"
+                        class="flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer {{ $isGameActive ? 'bg-rose-50 dark:bg-rose-950/60 text-[#990d1b] dark:text-rose-300 font-semibold shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-[#990d1b] dark:hover:text-white hover:bg-rose-50/50 dark:hover:bg-slate-800/60' }}"
                         aria-expanded="false" aria-haspopup="true">
                         <i class="bi bi-controller text-base shrink-0"></i>
                         <span>Game</span>
@@ -200,14 +201,14 @@
                     </button>
 
                     <div id="publicGameDropdownMenu"
-                        class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/90 shadow-xl py-2 z-50">
+                        class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700/90 shadow-xl py-2 z-50">
                         <div class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                             Arena Hiburan
                         </div>
                         @foreach ($gameLinks as $g)
                             <a href="{{ $g['url'] }}"
                                 onclick="closePublicGameDropdown()"
-                                class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium transition-colors {{ $g['active'] ? 'bg-indigo-50 dark:bg-slate-800/90 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/70' }}">
+                                class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium transition-colors {{ $g['active'] ? 'bg-rose-50 dark:bg-slate-800/90 text-[#990d1b] dark:text-rose-300 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:text-[#990d1b] dark:hover:text-white hover:bg-rose-50/50 dark:hover:bg-slate-800/70' }}">
                                 <i class="bi {{ $g['icon'] }} text-sm shrink-0"></i>
                                 <span>{{ $g['label'] }}</span>
                             </a>
@@ -230,17 +231,17 @@
                         class="fcm-toggle-btn relative p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
                         title="Aktifkan Notifikasi Skor & Berita" aria-label="Toggle Notifikasi Push">
                         <i class="fcm-bell-icon bi bi-bell text-base"></i>
-                        <span class="fcm-bell-dot hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500 ring-2 ring-white dark:ring-slate-900"></span>
+                        <span class="fcm-bell-dot hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#990d1b] ring-2 ring-white dark:ring-slate-900"></span>
                     </button>
                 @endif
 
                 <!-- Theme Toggle Button -->
                 <button type="button" onclick="toggleTheme()" class="theme-toggle-btn p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0" title="Beralih Mode Gelap/Terang" aria-label="Toggle Theme">
-                    <i class="theme-toggle-icon bi bi-moon-stars-fill text-indigo-500 dark:text-amber-400 text-base"></i>
+                    <i class="theme-toggle-icon bi bi-moon-stars-fill text-[#990d1b] dark:text-amber-400 text-base"></i>
                 </button>
 
                 @auth
-                    <a class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-700 shadow-xs transition-colors whitespace-nowrap shrink-0" href="{{ route('admin.dashboard') }}">
+                    <a class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#5a050c] dark:bg-[#990d1b] text-white hover:bg-[#7a0b15] dark:hover:bg-[#7a0b15] shadow-xs transition-colors whitespace-nowrap shrink-0" href="{{ route('admin.dashboard') }}">
                         <i class="bi bi-shield-lock shrink-0"></i>
                         <span>Panel Admin</span>
                     </a>
@@ -256,16 +257,16 @@
             <div class="flex lg:hidden items-center gap-1.5 shrink-0">
                 @if ($fcmReady)
                     <button type="button"
-                        class="fcm-toggle-btn relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
+                        class="fcm-toggle-btn relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990d1b] cursor-pointer"
                         title="Aktifkan Notifikasi Skor & Berita" aria-label="Toggle Notifikasi Push">
                         <i class="fcm-bell-icon bi bi-bell text-base"></i>
-                        <span class="fcm-bell-dot hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500 ring-2 ring-white dark:ring-slate-900"></span>
+                        <span class="fcm-bell-dot hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#990d1b] ring-2 ring-white dark:ring-slate-900"></span>
                     </button>
                 @endif
-                <button type="button" onclick="toggleTheme()" class="theme-toggle-btn p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" title="Beralih Mode Gelap/Terang" aria-label="Toggle Theme">
-                    <i class="theme-toggle-icon bi bi-moon-stars-fill text-indigo-500 dark:text-amber-400 text-base"></i>
+                <button type="button" onclick="toggleTheme()" class="theme-toggle-btn p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990d1b]" title="Beralih Mode Gelap/Terang" aria-label="Toggle Theme">
+                    <i class="theme-toggle-icon bi bi-moon-stars-fill text-[#990d1b] dark:text-amber-400 text-base"></i>
                 </button>
-                <button type="button" id="navToggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" aria-label="Toggle Navigation">
+                <button type="button" id="navToggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#990d1b]" aria-label="Toggle Navigation">
                     <i class="bi bi-list text-2xl"></i>
                 </button>
             </div>
@@ -273,10 +274,10 @@
     </div>
 
     <!-- Mobile Menu dropdown -->
-    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-4 space-y-1 shadow-lg">
         @foreach ($navItems as $item)
             @php $active = request()->routeIs($item['pattern'] ?? $item['route']); @endphp
-            <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $active ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}" href="{{ route($item['route']) }}">
+            <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $active ? 'bg-rose-50 dark:bg-rose-950/60 text-[#990d1b] dark:text-rose-300 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-rose-50/50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}" href="{{ route($item['route']) }}">
                 <i class="bi {{ $item['icon'] }} text-lg"></i>
                 <span>{{ $item['label'] }}</span>
             </a>
@@ -284,12 +285,12 @@
 
         <!-- Mobile Menu Perbandingan Tim (H2H) & Tentang Aplikasi -->
         @php $isH2hActive = request()->routeIs('perbandingan'); @endphp
-        <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $isH2hActive ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}" href="{{ route('perbandingan') }}">
+        <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $isH2hActive ? 'bg-rose-50 dark:bg-rose-950/60 text-[#990d1b] dark:text-rose-300 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-rose-50/50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}" href="{{ route('perbandingan') }}">
             <i class="bi bi-arrows-angle-contract text-lg"></i>
             <span>Bandingkan Tim (H2H)</span>
         </a>
         @php $isTentangActive = request()->routeIs('tentang'); @endphp
-        <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $isTentangActive ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}" href="{{ route('tentang') }}">
+        <a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $isTentangActive ? 'bg-rose-50 dark:bg-rose-950/60 text-[#990d1b] dark:text-rose-300 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-rose-50/50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}" href="{{ route('tentang') }}">
             <i class="bi bi-info-circle text-lg"></i>
             <span>Tentang Aplikasi</span>
         </a>
@@ -297,7 +298,7 @@
         <!-- Mobile Dropdown Game -->
         <div class="pt-1">
             <button type="button" id="mobileGameBtn"
-                class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer {{ $isGameActive ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer {{ $isGameActive ? 'bg-rose-50 dark:bg-rose-950/60 text-[#990d1b] dark:text-rose-300 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-rose-50/50 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                 <span class="flex items-center gap-2.5">
                     <i class="bi bi-controller text-lg"></i>
                     <span>Game</span>
@@ -306,7 +307,7 @@
             </button>
             <div id="mobileGameMenu" class="{{ $isGameActive ? '' : 'hidden' }} pl-8 pr-2 py-1 space-y-1">
                 @foreach ($gameLinks as $g)
-                    <a href="{{ $g['url'] }}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors {{ $g['active'] ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-slate-800/70 font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50' }}">
+                    <a href="{{ $g['url'] }}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors {{ $g['active'] ? 'text-[#990d1b] dark:text-rose-300 bg-rose-50/70 dark:bg-slate-800/70 font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-rose-50/40 dark:hover:bg-slate-800/50' }}">
                         <i class="bi {{ $g['icon'] }} text-sm"></i>
                         <span>{{ $g['label'] }}</span>
                     </a>
@@ -315,11 +316,11 @@
         </div>
         <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <button type="button" onclick="toggleTheme()" class="theme-toggle-btn flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer">
-                <i class="theme-toggle-icon bi bi-moon-stars-fill text-indigo-500 dark:text-amber-400"></i>
+                <i class="theme-toggle-icon bi bi-moon-stars-fill text-[#990d1b] dark:text-amber-400"></i>
                 <span class="theme-toggle-text">Mode Gelap</span>
             </button>
             @auth
-                <a class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 flex items-center gap-1" href="{{ route('admin.dashboard') }}">
+                <a class="text-xs font-semibold text-[#990d1b] dark:text-rose-300 hover:text-[#7a0b15] flex items-center gap-1" href="{{ route('admin.dashboard') }}">
                     <i class="bi bi-shield-lock"></i> Masuk Panel Admin
                 </a>
             @else
@@ -414,7 +415,7 @@
         <div class="flex flex-wrap items-center justify-center gap-3 text-slate-400 dark:text-slate-500">
             <span>{{ ($liga->footer_text ?? null) ?: 'Sistem Manajemen Turnamen Dam Batu · Laravel 12' }}</span>
             <span>&middot;</span>
-            <a href="{{ route('tentang') }}" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Tentang Aplikasi</a>
+            <a href="{{ route('tentang') }}" class="font-semibold text-[#990d1b] dark:text-rose-400 hover:underline">Tentang Aplikasi</a>
         </div>
     </div>
 </footer>
@@ -429,11 +430,11 @@
         ['route' => 'berita.index', 'label' => 'Berita', 'icon' => 'bi-newspaper', 'active' => request()->routeIs('berita.*')],
     ];
 @endphp
-<nav aria-label="Navigasi Mobile" class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] print:hidden">
+<nav aria-label="Navigasi Mobile" class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-stone-200/90 dark:border-slate-800 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] print:hidden">
     <div class="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
         @foreach ($bottomNavItems as $bn)
             <a href="{{ route($bn['route']) }}"
-               class="flex flex-col items-center justify-center gap-0.5 rounded-xl my-1 transition-colors {{ $bn['active'] ? 'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50/70 dark:bg-indigo-950/60' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
+               class="flex flex-col items-center justify-center gap-0.5 rounded-xl my-1 transition-colors {{ $bn['active'] ? 'text-[#990d1b] dark:text-rose-300 font-bold bg-rose-50/80 dark:bg-rose-950/60' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }}">
                 <i class="bi {{ $bn['icon'] }} text-lg leading-none"></i>
                 <span class="text-[10px] leading-tight tracking-tight">{{ $bn['label'] }}</span>
             </a>

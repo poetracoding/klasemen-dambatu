@@ -1,4 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+
+:root {
+    --brand-crimson-950: #3b040a;
+    --brand-crimson-900: #5a050c;
+    --brand-crimson-800: #7a0b15;
+    --brand-crimson-700: #880d1a;
+    --brand-crimson-600: #990d1b;
+    --brand-crimson-500: #dc2626;
+    --brand-gold-400: #facc15;
+    --brand-gold-500: #f59e0b;
+    --surface-paper: #fffdfa;
+    --surface-public-bg: #f6f4f2;
+}
 
 html {
     scroll-padding-top: 5rem;
@@ -17,9 +30,34 @@ body {
 html:not(.dark) body {
     background-color: #f1f5f9 !important;
 }
+html:not(.dark) body[data-area="public"] {
+    background-color: var(--surface-public-bg) !important;
+}
 html:not(.dark) .bg-white {
     background-color: #ffffff !important;
     box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.08) !important;
+}
+
+.crimson-accent-bar {
+    background: linear-gradient(90deg, var(--brand-crimson-500) 0%, var(--brand-gold-400) 50%, var(--brand-crimson-500) 100%);
+}
+
+.crimson-masthead {
+    background: linear-gradient(135deg, var(--brand-crimson-900) 0%, var(--brand-crimson-700) 55%, var(--brand-crimson-950) 100%);
+    color: #ffffff;
+}
+
+.crimson-table-head {
+    background-color: var(--brand-crimson-800);
+    color: #ffffff;
+}
+
+.crimson-btn-primary {
+    background-color: var(--brand-crimson-600);
+    color: #ffffff;
+}
+.crimson-btn-primary:hover {
+    background-color: var(--brand-crimson-800);
 }
 
 /* Custom scrollbar for modern feel */
@@ -46,6 +84,10 @@ html:not(.dark) .bg-white {
     outline: none;
     border-color: #6366f1;
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+body[data-area="public"] .form-input-focus:focus {
+    border-color: var(--brand-crimson-600);
+    box-shadow: 0 0 0 3px rgba(153, 13, 27, 0.16);
 }
 
 /* Print Optimization */
@@ -667,7 +709,8 @@ html.dark .border-red-200 {
 }
 
 .font-editorial {
-  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .berita-body {

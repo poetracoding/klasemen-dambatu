@@ -5,21 +5,25 @@
 @section('content')
 <div class="space-y-6 ldb-fade-in">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70 mb-2">
-                <i class="bi bi-arrows-angle-contract"></i>
-                <span>Head-to-Head Explorer</span>
+    <div class="rounded-3xl overflow-hidden crimson-masthead shadow-sm relative">
+        <div class="h-1 w-full crimson-accent-bar" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-amber-400/10 blur-2xl" aria-hidden="true"></div>
+        <div class="relative px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400 text-[#450a0a] mb-2">
+                    <i class="bi bi-arrows-angle-contract" aria-hidden="true"></i>
+                    <span>Head-to-Head Explorer</span>
+                </div>
+                <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-white tracking-tight">Perbandingan Tim</h1>
+                <p class="text-xs sm:text-sm text-rose-100/90 mt-1 max-w-2xl">
+                    Pilih dua tim untuk membandingkan klasemen, rasio menang, selisih batu, tren 5 laga terakhir, dan rekor pertemuan langsung.
+                </p>
             </div>
-            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Perbandingan Tim</h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                Pilih dua tim untuk membandingkan klasemen, rasio menang, selisih batu, tren 5 laga terakhir, dan rekor pertemuan langsung.
-            </p>
+            <a href="{{ route('klasemen') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors w-fit shrink-0">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>Kembali ke Klasemen</span>
+            </a>
         </div>
-        <a href="{{ route('klasemen') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-xs transition-colors w-fit shrink-0">
-            <i class="bi bi-arrow-left"></i>
-            <span>Kembali ke Klasemen</span>
-        </a>
     </div>
 
     @if ($tims->count() < 2)
@@ -52,7 +56,7 @@
 
                 <div class="flex justify-center pb-0.5">
                     <button type="button" id="btnSwapTeams"
-                            class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors cursor-pointer"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-[#990d1b] dark:hover:text-rose-300 transition-colors cursor-pointer"
                             title="Tukar posisi kedua tim" aria-label="Tukar posisi kedua tim">
                         <i class="bi bi-arrow-left-right text-base"></i>
                     </button>
@@ -71,7 +75,7 @@
                     </select>
                 </div>
 
-                <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition-colors cursor-pointer">
+                <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold crimson-btn-primary shadow-xs transition-colors cursor-pointer">
                     <i class="bi bi-bar-chart-steps"></i>
                     <span>Bandingkan</span>
                 </button>

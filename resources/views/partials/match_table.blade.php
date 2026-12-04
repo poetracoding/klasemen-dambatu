@@ -14,10 +14,10 @@
         </p>
     </div>
 @else
-    <div class="ldb-fade-in overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+    <div class="ldb-fade-in overflow-hidden rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[700px] text-left text-sm text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800">
-                <thead class="bg-slate-50/80 dark:bg-slate-800/80 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <thead class="crimson-table-head text-xs font-bold uppercase tracking-wider text-white">
                     <tr>
                         <th scope="col" class="py-3.5 px-4 text-center w-12">#</th>
                         @if ($tampilTanggal)
@@ -54,8 +54,8 @@
                             </td>
                             <!-- Home Team -->
                             <td class="py-3.5 pl-4 pr-2 text-right">
-                                <a class="inline-flex flex-col items-end font-semibold text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" href="{{ route('pertandingan.detail', $m->id) }}">
-                                    <span class="whitespace-nowrap {{ $m->status === 'selesai' && $m->pemenang_id == $m->tim_home ? 'text-indigo-600 font-extrabold' : '' }}">
+                                <a class="inline-flex flex-col items-end font-semibold text-slate-800 dark:text-slate-100 hover:text-[#990d1b] dark:hover:text-rose-300 transition-colors" href="{{ route('pertandingan.detail', $m->id) }}">
+                                    <span class="whitespace-nowrap {{ $m->status === 'selesai' && $m->pemenang_id == $m->tim_home ? 'text-[#990d1b] dark:text-rose-400 font-extrabold' : '' }}">
                                         {{ $homeName }}
                                     </span>
                                     @include('partials.team_players', [
@@ -72,7 +72,7 @@
                             <td class="py-3.5 px-1 text-center w-14">
                                 <a class="inline-flex items-center justify-center" href="{{ route('pertandingan.detail', $m->id) }}">
                                     @if ($skorAda)
-                                        <span class="inline-flex items-center justify-center font-mono font-black text-xs px-2.5 py-0.5 rounded-md bg-slate-900 text-white tracking-wider shadow-xs whitespace-nowrap">
+                                        <span class="inline-flex items-center justify-center font-mono font-black text-xs px-2.5 py-0.5 rounded-md bg-[#5a050c] text-white border border-amber-400/40 tracking-wider shadow-xs whitespace-nowrap">
                                             {{ (int) ($m->skor_home ?? 0) }} - {{ (int) ($m->skor_away ?? 0) }}
                                         </span>
                                     @else
@@ -85,8 +85,8 @@
 
                             <!-- Away Team -->
                             <td class="py-3.5 pl-2 pr-4 text-left">
-                                <a class="inline-flex flex-col items-start font-semibold text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" href="{{ route('pertandingan.detail', $m->id) }}">
-                                    <span class="whitespace-nowrap {{ $m->status === 'selesai' && $m->pemenang_id == $m->tim_away ? 'text-indigo-600 font-extrabold' : '' }}">
+                                <a class="inline-flex flex-col items-start font-semibold text-slate-800 dark:text-slate-100 hover:text-[#990d1b] dark:hover:text-rose-300 transition-colors" href="{{ route('pertandingan.detail', $m->id) }}">
+                                    <span class="whitespace-nowrap {{ $m->status === 'selesai' && $m->pemenang_id == $m->tim_away ? 'text-[#990d1b] dark:text-rose-400 font-extrabold' : '' }}">
                                         {{ $awayName }}
                                     </span>
                                     @include('partials.team_players', [
@@ -105,8 +105,8 @@
                                 <div class="inline-flex items-center gap-1.5">
                                     {!! \App\Services\TournamentService::badgeStatus($m->status) !!}
                                     @if ($isFreshUpdate)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/40" title="Skor diperbarui dalam 24 jam terakhir">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-500/20 text-[#990d1b] dark:text-rose-300 border border-rose-200 dark:border-rose-500/40" title="Skor diperbarui dalam 24 jam terakhir">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-[#990d1b] dark:bg-rose-400 animate-pulse"></span>
                                             Baru
                                         </span>
                                     @endif

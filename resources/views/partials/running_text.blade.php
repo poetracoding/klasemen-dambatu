@@ -2,12 +2,12 @@
     <div class="relative w-full bg-white/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden z-30 transition-colors">
         <div class="flex items-center">
             <!-- Fixed Left Label / Badge (Compact on mobile, full on desktop) -->
-            <div class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 text-white font-extrabold text-3xs sm:text-xs uppercase tracking-wider shadow-sm flex-shrink-0 z-20 select-none">
-                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <div class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 bg-gradient-to-r from-[#5a050c] via-[#880d1a] to-[#990d1b] text-white font-extrabold text-3xs sm:text-xs uppercase tracking-wider shadow-sm flex-shrink-0 z-20 select-none">
+                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-pulse"></span>
                 <span class="hidden sm:inline">{{ $tickerLabel ?? 'Jadwal & Hasil Pekan Ini' }}</span>
                 <span class="sm:hidden font-black tracking-tight text-3xs">PEKAN INI</span>
                 @if (!empty($tickerDateRange))
-                    <span class="hidden lg:inline text-indigo-200 font-normal lowercase text-3xs">({{ $tickerDateRange }})</span>
+                    <span class="hidden lg:inline text-rose-200 font-normal lowercase text-3xs">({{ $tickerDateRange }})</span>
                 @endif
             </div>
 
@@ -55,8 +55,8 @@
                                         <span class="hidden sm:inline text-3xs text-amber-700 dark:text-amber-400">({{ $m->lokasi ?: 'Meja' }})</span>
                                     </a>
                                 @else
-                                    <a href="{{ route('pertandingan.detail', $m->id) }}" class="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-2xs sm:text-xs hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors whitespace-nowrap shadow-2xs" title="Jadwal pertandingan mendatang">
-                                        <span class="px-1 sm:px-1.5 py-0.2 sm:py-0.5 rounded text-3xs font-black bg-indigo-600 text-white uppercase tracking-wider">
+                                    <a href="{{ route('pertandingan.detail', $m->id) }}" class="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-2xs sm:text-xs hover:border-[#990d1b] dark:hover:border-rose-500 transition-colors whitespace-nowrap shadow-2xs" title="Jadwal pertandingan mendatang">
+                                        <span class="px-1 sm:px-1.5 py-0.2 sm:py-0.5 rounded text-3xs font-black bg-[#990d1b] text-white uppercase tracking-wider">
                                             <span class="sm:hidden">VS</span>
                                             <span class="hidden sm:inline">JADWAL</span>
                                         </span>
@@ -70,7 +70,7 @@
                                             @if ($tAwayPlayers)<span class="hidden md:block text-[9px] text-slate-500 dark:text-slate-400 font-normal">{{ $tAwayPlayers }}</span>@endif
                                         </span>
                                         <span class="hidden sm:inline text-slate-400 dark:text-slate-500 text-2xs font-mono">&middot; {{ \App\Services\TournamentService::hariId($m->tanggal) }}, {{ date('d/m', strtotime($m->tanggal)) }} {{ \App\Services\TournamentService::jamId($m->waktu) }}</span>
-                                        <span class="sm:hidden text-indigo-500 dark:text-indigo-400 text-3xs font-mono font-medium">({{ date('d/m', strtotime($m->tanggal)) }})</span>
+                                        <span class="sm:hidden text-[#990d1b] dark:text-rose-400 text-3xs font-mono font-medium">({{ date('d/m', strtotime($m->tanggal)) }})</span>
                                     </a>
                                 @endif
                             @endforeach
@@ -84,7 +84,7 @@
                     aria-pressed="false"
                     aria-label="Jeda teks berjalan"
                     title="Jeda / Putar teks berjalan"
-                    class="flex items-center justify-center w-8 sm:w-9 self-stretch border-l border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 transition-colors shrink-0 cursor-pointer z-20"
+                    class="flex items-center justify-center w-8 sm:w-9 self-stretch border-l border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-500 dark:text-slate-400 hover:text-[#990d1b] dark:hover:text-rose-400 hover:bg-rose-50/50 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#990d1b] transition-colors shrink-0 cursor-pointer z-20"
                     onclick="(function(btn){ var t = document.getElementById('runningTextTrack'); if (!t) return; var paused = t.classList.toggle('marquee-paused'); btn.setAttribute('aria-pressed', paused ? 'true' : 'false'); btn.setAttribute('aria-label', paused ? 'Putar teks berjalan' : 'Jeda teks berjalan'); var ic = btn.querySelector('i'); if (ic) ic.className = paused ? 'bi bi-play-fill text-xs' : 'bi bi-pause-fill text-xs'; })(this)">
                 <i class="bi bi-pause-fill text-xs" aria-hidden="true"></i>
             </button>

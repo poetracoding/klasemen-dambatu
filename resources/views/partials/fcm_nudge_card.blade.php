@@ -1,10 +1,10 @@
 @if (app(\App\Services\FcmService::class)->isClientReady())
     <!-- Card Kecil Ajakan Aktivasi Notifikasi -->
-    <div class="fcm-nudge-card hidden mb-6 rounded-2xl border border-indigo-200/80 dark:border-indigo-800/70 bg-gradient-to-r from-indigo-50 via-white to-violet-50 dark:from-indigo-950/50 dark:via-slate-900 dark:to-violet-950/40 p-3.5 sm:p-4 shadow-xs">
+    <div class="fcm-nudge-card hidden mb-6 rounded-2xl border border-rose-200/80 dark:border-rose-900/60 bg-gradient-to-r from-rose-50/80 via-[#fffdfa] to-amber-50/60 dark:from-rose-950/40 dark:via-slate-900 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-start sm:items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs shadow-indigo-600/20">
-                    <i class="bi bi-bell-fill text-sm"></i>
+                <div class="w-9 h-9 rounded-xl bg-[#990d1b] text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
+                    <i class="bi bi-bell-fill text-sm" aria-hidden="true"></i>
                 </div>
                 <div>
                     <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
@@ -16,8 +16,8 @@
                 </div>
             </div>
             <button type="button"
-                class="fcm-nudge-enable-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs shadow-indigo-600/20 whitespace-nowrap shrink-0 cursor-pointer">
-                <i class="bi bi-bell"></i>
+                class="fcm-nudge-enable-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#990d1b] hover:bg-[#7a0b15] transition-colors shadow-xs whitespace-nowrap shrink-0 cursor-pointer">
+                <i class="bi bi-bell" aria-hidden="true"></i>
                 <span>Aktifkan Notifikasi</span>
             </button>
         </div>

@@ -13,38 +13,42 @@
         $tampilJadwal = $tampil ?? $liga->status !== 'draft';
     @endphp
 
-    <!-- Header / Hero Section -->
-    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200/80">
-        <div>
-            <div class="flex items-center gap-3">
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $liga->nama_liga }}</h1>
-                <span
-                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold {{ $liga->status === 'berjalan' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : ($liga->status === 'selesai' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200') }}">
+    <!-- Header / Crimson Editorial Hero -->
+    <div class="mb-8 rounded-3xl overflow-hidden crimson-masthead shadow-sm relative">
+        <div class="h-1 w-full crimson-accent-bar" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-amber-400/10 blur-2xl" aria-hidden="true"></div>
+        <div class="px-6 py-6 sm:px-8 sm:py-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4 relative">
+            <div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-white tracking-tight">{{ $liga->nama_liga }}</h1>
                     <span
-                        class="w-2 h-2 rounded-full {{ $liga->status === 'berjalan' ? 'bg-indigo-500 animate-pulse' : ($liga->status === 'selesai' ? 'bg-emerald-500' : 'bg-slate-400') }}"></span>
-                    {{ \App\Services\TournamentService::labelStatusLiga($liga->status) }}
-                </span>
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $liga->status === 'berjalan' ? 'bg-amber-400 text-[#450a0a]' : ($liga->status === 'selesai' ? 'bg-emerald-400 text-slate-950' : 'bg-white/15 text-white border border-white/20') }}">
+                        <span
+                            class="w-2 h-2 rounded-full {{ $liga->status === 'berjalan' ? 'bg-[#990d1b] animate-pulse' : ($liga->status === 'selesai' ? 'bg-emerald-900' : 'bg-slate-300') }}"></span>
+                        {{ \App\Services\TournamentService::labelStatusLiga($liga->status) }}
+                    </span>
+                </div>
+                <p class="text-xs sm:text-sm text-rose-100/90 mt-1.5 flex flex-wrap items-center gap-2">
+                    <span>Musim {{ $liga->musim }}</span>
+                    <span>&middot;</span>
+                    <span>Format: Single Round Robin</span>
+                </p>
             </div>
-            <p class="text-sm text-slate-500 mt-1 flex items-center gap-2">
-                <span>Musim {{ $liga->musim }}</span>
-                <span>&middot;</span>
-                <span>Format: Single Round Robin</span>
-            </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('tim.pdf') }}" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-xs"
-                title="Cetak / Unduh Daftar Tim Peserta">
-                <i class="bi bi-people"></i> Daftar Tim
-            </a>
-            <a href="{{ route('jadwal') }}"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-xs">
-                <i class="bi bi-calendar3"></i> Jadwal Lengkap
-            </a>
-            <a href="{{ route('klasemen') }}"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs shadow-indigo-600/20">
-                <i class="bi bi-trophy"></i> Klasemen
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('tim.pdf') }}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-colors"
+                    title="Cetak / Unduh Daftar Tim Peserta">
+                    <i class="bi bi-people" aria-hidden="true"></i> Daftar Tim
+                </a>
+                <a href="{{ route('jadwal') }}"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-colors">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i> Jadwal Lengkap
+                </a>
+                <a href="{{ route('klasemen') }}"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#450a0a] bg-amber-400 hover:bg-amber-300 transition-colors shadow-xs">
+                    <i class="bi bi-trophy-fill" aria-hidden="true"></i> Klasemen
+                </a>
+            </div>
         </div>
     </div>
 
@@ -79,10 +83,10 @@
 
     <!-- 4 Key Metric Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-slate-300 transition-colors">
+        <div class="bg-white rounded-2xl p-5 border border-stone-200/90 dark:border-slate-800 shadow-xs hover:border-rose-300 dark:hover:border-rose-800 transition-colors">
             <div class="flex items-center justify-between text-slate-500 mb-3">
                 <span class="text-xs font-semibold uppercase tracking-wider">Jumlah Tim</span>
-                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">
+                <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-[#990d1b] dark:text-rose-300 flex items-center justify-center text-base">
                     <i class="bi bi-people"></i>
                 </div>
             </div>
@@ -90,7 +94,7 @@
             <div class="flex items-center justify-between text-xs text-slate-400 mt-1">
                 <span>Tim terdaftar</span>
                 <a href="{{ route('tim.pdf') }}" target="_blank" rel="noopener noreferrer"
-                    class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-semibold"
+                    class="text-[#990d1b] dark:text-rose-400 hover:underline flex items-center gap-1 font-semibold"
                     title="Buka PDF Daftar Tim">
                     <i class="bi bi-file-earmark-arrow-down"></i> PDF
                 </a>
@@ -162,7 +166,7 @@
                         <span>⭐ MVP Win Rate</span>
                         <span class="font-mono">{{ $mvp['wr'] }}%</span>
                     </div>
-                    <div class="text-base font-black text-slate-900 dark:text-white group-hover:text-indigo-600 truncate">{{ $mvp['nama_tim'] }}</div>
+                    <div class="text-base font-black text-slate-900 dark:text-white group-hover:text-[#990d1b] dark:group-hover:text-rose-300 truncate">{{ $mvp['nama_tim'] }}</div>
                     <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">{{ $mvp['pemain1'] }} &amp; {{ $mvp['pemain2'] }}</div>
                     <div class="text-[11px] font-mono font-bold text-amber-800 dark:text-amber-300 mt-2">
                         {{ $mvp['w'] }}M - {{ $mvp['l'] }}K &middot; {{ $mvp['pts'] }} PTS
@@ -176,7 +180,7 @@
                         <span>🎯 Selisih Batu Terbaik</span>
                         <span class="font-mono">{{ $bsb['sb'] > 0 ? '+' : '' }}{{ (int) $bsb['sb'] }}</span>
                     </div>
-                    <div class="text-base font-black text-slate-900 dark:text-white group-hover:text-indigo-600 truncate">{{ $bsb['nama_tim'] }}</div>
+                    <div class="text-base font-black text-slate-900 dark:text-white group-hover:text-[#990d1b] dark:group-hover:text-rose-300 truncate">{{ $bsb['nama_tim'] }}</div>
                     <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">{{ $bsb['pemain1'] }} &amp; {{ $bsb['pemain2'] }}</div>
                     <div class="text-[11px] font-mono font-bold text-emerald-800 dark:text-emerald-300 mt-2">
                         BM {{ $bsb['bm'] }} &middot; BK {{ $bsb['bk'] }}
@@ -191,7 +195,7 @@
                             <span>🔥 Rekor Streak Aktif</span>
                             <span class="font-mono">{{ (int) $hs['streak_count'] }}× Menang</span>
                         </div>
-                        <div class="text-base font-black text-slate-900 dark:text-white group-hover:text-indigo-600 truncate">{{ $hs['nama_tim'] }}</div>
+                        <div class="text-base font-black text-slate-900 dark:text-white group-hover:text-[#990d1b] dark:group-hover:text-rose-300 truncate">{{ $hs['nama_tim'] }}</div>
                         <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">{{ $hs['pemain1'] }} &amp; {{ $hs['pemain2'] }}</div>
                         <div class="text-[11px] font-mono font-bold text-rose-800 dark:text-rose-300 mt-2">
                             Tren: {{ $hs['trend_label'] }}
@@ -213,10 +217,10 @@
         <div class="lg:col-span-7 space-y-4">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <div class="w-2.5 h-2.5 rounded-full bg-indigo-500"></div>
-                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">Pertandingan Hari Ini</h2>
+                    <div class="w-2.5 h-2.5 rounded-full bg-[#990d1b]"></div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Pertandingan Hari Ini</h2>
                 </div>
-                <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-300 bg-stone-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
                     {{ \App\Services\TournamentService::hariId(date('Y-m-d')) }},
                     {{ \App\Services\TournamentService::tglId(date('Y-m-d')) }}
                 </span>
@@ -232,7 +236,7 @@
                 @include('partials.match_table', ['matches' => $hariIni, 'tampilTanggal' => false])
                 <div class="text-right pt-1">
                     <a href="{{ route('jadwal.hari') }}"
-                        class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                        class="inline-flex items-center gap-1 text-xs font-bold text-[#990d1b] dark:text-rose-400 hover:text-[#7a0b15] transition-colors">
                         Lihat jadwal harian lainnya <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -244,10 +248,10 @@
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <div class="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
-                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">Klasemen Sementara</h2>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Klasemen Sementara</h2>
                 </div>
                 <a href="{{ route('klasemen') }}"
-                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                    class="text-xs font-bold text-[#990d1b] dark:text-rose-400 hover:text-[#7a0b15] transition-colors">
                     Selengkapnya &rarr;
                 </a>
             </div>
@@ -259,10 +263,10 @@
                     Belum ada tim terdaftar.
                 </div>
             @else
-                <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-                    <table class="w-full text-left text-sm text-slate-600">
+                <div class="overflow-hidden rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+                    <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
                         <thead
-                            class="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+                            class="crimson-table-head text-xs font-bold uppercase tracking-wider text-white">
                             <tr>
                                 <th scope="col" class="py-3 px-3 text-center w-10">Pos</th>
                                 <th scope="col" class="py-3 px-3">Tim</th>
@@ -270,7 +274,7 @@
                                 <th scope="col" class="py-3 px-2 text-center">W</th>
                                 <th scope="col" class="py-3 px-2 text-center font-bold" title="Selisih Poin (&Delta;)">Δ
                                 </th>
-                                <th scope="col" class="py-3 px-3 text-center font-bold text-slate-800">PTS</th>
+                                <th scope="col" class="py-3 px-3 text-center font-black text-slate-950 bg-gradient-to-b from-amber-300 to-amber-400">PTS</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -299,7 +303,7 @@
                                         @endif
                                     </td>
                                     <td class="py-3 px-3">
-                                        <a class="font-semibold text-slate-800 hover:text-indigo-600 transition-colors line-clamp-1"
+                                        <a class="font-semibold text-slate-800 hover:text-[#990d1b] dark:hover:text-rose-300 transition-colors line-clamp-1"
                                             href="{{ route('tim.detail', $k['id']) }}">
                                             {{ $k['nama_tim'] }}
                                         </a>
@@ -498,89 +502,94 @@
 
         <!-- Card Berita Terbaru (Di sebelah Card Informasi) -->
         <div id="beritaSection"
-            class="{{ $posters->isNotEmpty() ? 'lg:col-span-5' : 'lg:col-span-12' }} bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs">
-            <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
-                <div class="flex items-center gap-2.5">
+            class="{{ $posters->isNotEmpty() ? 'lg:col-span-5' : 'lg:col-span-12' }} bg-white dark:bg-slate-900 rounded-3xl border border-stone-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div class="h-1 w-full bg-gradient-to-r from-red-600 via-amber-400 to-red-600" aria-hidden="true"></div>
+            <div class="px-6 py-4 bg-gradient-to-r from-[#5a050c] to-[#880d1a] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
                     <span
-                        class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg shadow-2xs">
-                        <i class="bi bi-newspaper"></i>
+                        class="w-9 h-9 rounded-xl bg-amber-400 text-[#450a0a] flex items-center justify-center text-lg shadow-2xs shrink-0">
+                        <i class="bi bi-newspaper" aria-hidden="true"></i>
                     </span>
                     <div>
-                        <h2 class="text-base font-bold text-slate-900 tracking-tight">Berita &amp; Liputan</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Kabar terbaru turnamen.</p>
+                        <h2 class="text-base font-bold text-white tracking-tight">Berita &amp; Liputan</h2>
+                        <p class="text-[11px] text-rose-100/85 mt-0.5">Kabar terbaru turnamen.</p>
                     </div>
                 </div>
                 <a href="{{ route('berita.index') }}"
-                    class="text-xs font-semibold text-indigo-600 hover:underline whitespace-nowrap">
+                    class="text-xs font-bold text-amber-300 hover:text-amber-200 hover:underline whitespace-nowrap">
                     Semua &rarr;
                 </a>
             </div>
 
-            @if ($latestBeritas->isEmpty())
-                <div
-                    class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center text-xs sm:text-sm text-slate-400">
-                    <i class="bi bi-newspaper text-3xl text-slate-300 mb-2 block"></i>
-                    Belum ada berita yang diterbitkan.
-                </div>
-            @else
-                <div class="{{ $posters->isNotEmpty() ? 'space-y-4' : 'grid grid-cols-1 md:grid-cols-2 gap-4' }}">
-                    @foreach ($latestBeritas as $b)
-                        @php
-                            $bCounts = ($beritaReactionCounts[$b->id] ?? null) ?: \App\Models\BeritaLike::emptyCounts();
-                            $bUserReaction = $beritaVisitorReactions[$b->id] ?? null;
-                        @endphp
-                        <article
-                            class="group p-3.5 rounded-2xl border border-slate-200/70 hover:border-indigo-300 bg-slate-50/40 transition-all">
-                            <div class="flex items-start gap-3">
-                                <a href="{{ route('berita.show', $b->slug) }}"
-                                    class="w-20 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 block">
-                                    @if ($b->gambar_url)
-                                        <img src="{{ $b->gambar_url }}" alt="{{ $b->judul }}"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                            loading="lazy">
-                                    @else
-                                        <div
-                                            class="w-full h-full bg-indigo-50 text-indigo-400 flex items-center justify-center">
-                                            <i class="bi bi-newspaper text-lg"></i>
-                                        </div>
-                                    @endif
-                                </a>
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mb-1">
-                                        <span class="font-bold text-indigo-600 uppercase">{{ $b->kategori }}</span>
-                                        <span>&middot;</span>
-                                        <span>{{ ($b->published_at ?? $b->created_at)->format('d/m/Y') }}</span>
-                                    </div>
-                                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug line-clamp-2">
-                                        <a href="{{ route('berita.show', $b->slug) }}"
-                                            class="hover:text-indigo-600 transition-colors">
-                                            {{ $b->judul }}
-                                        </a>
-                                    </h3>
-                                    <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">{{ $b->excerpt }}</p>
-                                </div>
-                            </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-200/60">
-                                @include('partials.berita_reactions', [
-                                    'berita' => $b,
-                                    'counts' => $bCounts,
-                                    'userReaction' => $bUserReaction,
-                                    'compact' => true,
-                                ])
-                                <div class="flex items-center gap-2.5 ml-auto">
-                                    <span class="text-[11px] text-slate-400 font-mono">
-                                        <i class="bi bi-eye"></i> {{ number_format($b->views_count) }}
-                                    </span>
+            <div class="p-5 sm:p-6">
+                @if ($latestBeritas->isEmpty())
+                    <div
+                        class="rounded-2xl border border-dashed border-stone-200 dark:border-slate-800 bg-[#fffdfa] dark:bg-slate-800/40 p-8 text-center text-xs sm:text-sm text-slate-400">
+                        <i class="bi bi-newspaper text-3xl text-rose-300 dark:text-rose-500/60 mb-2 block" aria-hidden="true"></i>
+                        Belum ada berita yang diterbitkan.
+                    </div>
+                @else
+                    <div class="{{ $posters->isNotEmpty() ? 'space-y-3.5' : 'grid grid-cols-1 md:grid-cols-2 gap-4' }}">
+                        @foreach ($latestBeritas as $b)
+                            @php
+                                $bCounts = ($beritaReactionCounts[$b->id] ?? null) ?: \App\Models\BeritaLike::emptyCounts();
+                                $bUserReaction = $beritaVisitorReactions[$b->id] ?? null;
+                            @endphp
+                            <article
+                                class="group p-3.5 rounded-2xl border border-stone-200/80 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-700 bg-[#fffdfa] dark:bg-slate-900/70 transition-all">
+                                <div class="flex items-start gap-3">
                                     <a href="{{ route('berita.show', $b->slug) }}"
-                                        class="text-[11px] font-semibold text-indigo-600 hover:underline whitespace-nowrap">
-                                        Baca &rarr;
+                                        class="w-20 h-16 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 shrink-0 block">
+                                        @if ($b->gambar_url)
+                                            <img src="{{ $b->gambar_url }}" alt="{{ $b->judul }}"
+                                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                loading="lazy">
+                                        @else
+                                            <div
+                                                class="w-full h-full bg-gradient-to-br from-[#5a050c]/15 to-amber-400/15 dark:from-[#5a050c]/45 dark:to-slate-900 text-[#990d1b] dark:text-rose-300 flex items-center justify-center">
+                                                <i class="bi bi-newspaper text-lg" aria-hidden="true"></i>
+                                            </div>
+                                        @endif
                                     </a>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 mb-1">
+                                            <span class="px-2 py-0.5 rounded-full font-bold uppercase border {{ $b->kategoriBadgeClasses(false) }}">{{ $b->kategori }}</span>
+                                            <span>&middot;</span>
+                                            <span>{{ ($b->published_at ?? $b->created_at)->format('d/m/Y') }}</span>
+                                            <span>&middot;</span>
+                                            <span>{{ $b->readingMinutes() }} mnt</span>
+                                        </div>
+                                        <h3 class="font-editorial text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+                                            <a href="{{ route('berita.show', $b->slug) }}"
+                                                class="hover:text-[#990d1b] dark:hover:text-rose-300 transition-colors">
+                                                {{ $b->judul }}
+                                            </a>
+                                        </h3>
+                                        <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">{{ $b->excerpt }}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            @endif
+                                <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-stone-200/70 dark:border-slate-800">
+                                    @include('partials.berita_reactions', [
+                                        'berita' => $b,
+                                        'counts' => $bCounts,
+                                        'userReaction' => $bUserReaction,
+                                        'compact' => true,
+                                    ])
+                                    <div class="flex items-center gap-2.5 ml-auto">
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                                            <i class="bi bi-eye" aria-hidden="true"></i> {{ number_format($b->views_count) }}
+                                        </span>
+                                        <a href="{{ route('berita.show', $b->slug) }}"
+                                            class="text-[11px] font-bold text-[#990d1b] dark:text-rose-400 hover:underline whitespace-nowrap">
+                                            Baca &rarr;
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
         </div>
     </div>
 

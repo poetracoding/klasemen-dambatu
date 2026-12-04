@@ -695,4 +695,41 @@ class BeritaTest extends TestCase
             ->assertSee('<hr />', false)
             ->assertSee('Sumber: Redaksi.');
     }
+
+    public function test_crimson_editorial_style_is_applied_consistently_across_berita_views(): void
+    {
+        $admin = $this->createAdmin();
+        $liga = Liga::current();
+
+        $berita = Berita::create([
+            'liga_id' => $liga->id,
+            'user_id' => $admin->id,
+            'judul' => 'Konsistensi Gaya Editorial Crimson',
+            'slug' => 'konsistensi-gaya-editorial-crimson',
+            'kategori' => 'Rekap Laga',
+            'ringkasan' => 'Ringkasan editorial yang muncul di standfirst.',
+            'isi' => 'Paragraf singkat untuk menguji estimasi menit baca dan tampilan konsisten.',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('#5a050c', false)
+            ->assertSee('font-editorial', false)
+            ->assertSee('1 mnt');
+
+        $this->get('/berita')
+            ->assertOk()
+            ->assertSee('#5a050c', false)
+            ->assertSee('font-editorial', false)
+            ->assertSee('1 mnt');
+
+        $this->get('/berita/' . $berita->slug)
+            ->assertOk()
+            ->assertSee('#5a050c', false)
+            ->assertSee('font-editorial', false)
+            ->assertSee('1 menit baca')
+            ->assertSee('Ringkasan editorial yang muncul di standfirst.');
+    }
 }

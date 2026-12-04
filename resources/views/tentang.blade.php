@@ -12,27 +12,29 @@
 
 <div class="space-y-6 ldb-fade-in">
     <!-- Hero Tentang Aplikasi -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 border border-indigo-500/30 shadow-xl">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <div class="relative overflow-hidden rounded-3xl crimson-masthead shadow-xl">
+        <div class="h-1 w-full crimson-accent-bar" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-amber-400/10 blur-2xl" aria-hidden="true"></div>
+        <div class="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div class="flex items-start gap-4">
                 <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shadow-lg shrink-0 overflow-hidden">
                     @if ($appIconUrl)
                         <img src="{{ $appIconUrl }}" alt="Icon {{ $liga->nama_liga ?? 'Liga Dam Batu' }}" class="w-full h-full object-contain p-1.5">
                     @else
-                        <i class="bi bi-grid-3x3-gap-fill text-3xl text-indigo-300"></i>
+                        <i class="bi bi-grid-3x3-gap-fill text-3xl text-amber-300" aria-hidden="true"></i>
                     @endif
                 </div>
                 <div class="space-y-1.5">
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-semibold">
-                        <i class="bi bi-info-circle-fill"></i>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-[#450a0a] text-[11px] font-extrabold uppercase tracking-wider">
+                        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
                         <span>Tentang Aplikasi &middot; Musim {{ $liga->musim ?? date('Y') }}</span>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">{{ $liga->nama_liga ?? 'Liga Dam Batu' }}</h1>
-                    <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">{{ $tagline }}</p>
+                    <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-white tracking-tight">{{ $liga->nama_liga ?? 'Liga Dam Batu' }}</h1>
+                    <p class="text-xs sm:text-sm text-rose-100/90 max-w-2xl leading-relaxed">{{ $tagline }}</p>
                 </div>
             </div>
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors w-fit shrink-0">
-                <i class="bi bi-arrow-left"></i>
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
                 <span>Kembali ke Dashboard</span>
             </a>
         </div>

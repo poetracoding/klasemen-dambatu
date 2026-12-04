@@ -1,17 +1,9 @@
 @php
-    $plainBody = method_exists($berita, 'bodyText') ? (string) $berita->bodyText() : trim(strip_tags((string) ($berita->isi ?? '')));
-    $wordCount = str_word_count($plainBody);
-    $readMinutes = max(1, (int) ceil($wordCount / 200));
+    $readMinutes = $berita->readingMinutes();
     $displayDate = $berita->published_at ?? $berita->created_at ?? now();
     $authorName = $berita->author?->name ?? 'Redaksi';
     $authorInitial = mb_strtoupper(mb_substr(trim($authorName) ?: 'R', 0, 1));
-
-    $badgeTheme = match ($berita->kategori) {
-        'Rekap Laga' => 'bg-amber-400 text-[#450a0a] border-amber-300/80',
-        'Liputan' => 'bg-rose-500/90 text-white border-rose-300/50',
-        'Pengumuman' => 'bg-white text-[#7a0b15] border-white/80',
-        default => 'bg-emerald-400 text-slate-950 border-emerald-200/80',
-    };
+    $badgeTheme = $berita->kategoriBadgeClasses(true);
 @endphp
 
 <!-- Editorial Crimson Magazine Masthead -->

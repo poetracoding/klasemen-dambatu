@@ -3,7 +3,7 @@
     $userReaction = $userReaction ?? null;
     $compact = $compact ?? false;
     $activeCls = 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-300 dark:border-rose-700 ring-1 ring-rose-200/70';
-    $inactiveCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:border-indigo-200';
+    $inactiveCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-200 dark:hover:border-rose-800';
 @endphp
 
 <div class="berita-reaction-bar flex flex-wrap items-center {{ $compact ? 'gap-1' : 'gap-1.5' }}"

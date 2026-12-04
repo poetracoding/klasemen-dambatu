@@ -25,31 +25,32 @@
 
 @section('content')
 <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
-    <a href="{{ route('jadwal') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
+    <a href="{{ route('jadwal') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#990d1b] dark:text-rose-300 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-700 shadow-2xs transition-colors">
         <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke Jadwal Liga
     </a>
-    <h1 class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100">
+    <h1 class="font-editorial text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
         Detail Pertandingan #{{ (int) $m->nomor_pertandingan }}: {{ $homeLabel }} vs {{ $awayLabel }}
     </h1>
     <div class="flex flex-wrap gap-2 print:hidden">
-        <a href="{{ route('pertandingan.pdf', $m->id) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
+        <a href="{{ route('pertandingan.pdf', $m->id) }}" class="inline-flex items-center gap-1.5 rounded-xl crimson-btn-primary px-3.5 py-2 text-xs font-semibold transition-colors shadow-xs">
             <i class="bi bi-download" aria-hidden="true"></i> Unduh Detail PDF
         </a>
         @if ($m->status === 'selesai')
-            <button id="unduh-kartu-hasil" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:text-indigo-300">
+            <button id="unduh-kartu-hasil" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-[#990d1b] dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer">
                 <i class="bi bi-image" aria-hidden="true"></i> Unduh Kartu Hasil
             </button>
-            <span id="unduh-kartu-status" role="status" class="self-center text-xs text-slate-600"></span>
+            <span id="unduh-kartu-status" role="status" class="empty:hidden self-center text-xs text-slate-600 dark:text-slate-300"></span>
         @endif
     </div>
 </div>
 
 <!-- Match Arena Card -->
-<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden mb-8">
+<div class="bg-[#fffdfa] dark:bg-slate-900 rounded-3xl border border-stone-200/90 dark:border-slate-800 shadow-sm overflow-hidden mb-8">
+    <div class="h-1 w-full crimson-accent-bar" aria-hidden="true"></div>
     <!-- Top Bar -->
-    <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/60">Match #{{ (int) $m->nomor_pertandingan }}</span>
+    <div class="bg-gradient-to-r from-[#5a050c] to-[#880d1a] px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-white">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-100">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-[#450a0a] font-extrabold">Match #{{ (int) $m->nomor_pertandingan }}</span>
             <span>&middot;</span>
             <span>Ronde {{ (int) $m->ronde }}</span>
         </div>

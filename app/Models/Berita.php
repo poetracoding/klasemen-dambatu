@@ -109,6 +109,30 @@ class Berita extends Model
         return BeritaMarkup::plainText($this->renderBody());
     }
 
+    public function readingMinutes(): int
+    {
+        return max(1, (int) ceil(str_word_count($this->bodyText()) / 200));
+    }
+
+    public function kategoriBadgeClasses(bool $onDark = false): string
+    {
+        if ($onDark) {
+            return match ($this->kategori) {
+                'Rekap Laga' => 'bg-amber-400 text-[#450a0a] border-amber-300/80',
+                'Liputan' => 'bg-rose-500/90 text-white border-rose-300/50',
+                'Pengumuman' => 'bg-white text-[#7a0b15] border-white/80',
+                default => 'bg-emerald-400 text-slate-950 border-emerald-200/80',
+            };
+        }
+
+        return match ($this->kategori) {
+            'Rekap Laga' => 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/70',
+            'Liputan' => 'bg-rose-50 dark:bg-rose-950/60 text-[#990d1b] dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70',
+            'Pengumuman' => 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700',
+            default => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70',
+        };
+    }
+
     public function getExcerptAttribute(): string
     {
         if (!empty($this->ringkasan)) {

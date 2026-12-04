@@ -5,20 +5,22 @@
 @section('content')
 <div class="space-y-6">
     <!-- Hero Arena Game -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 border border-indigo-500/30 shadow-xl">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div class="relative overflow-hidden rounded-3xl crimson-masthead shadow-xl">
+        <div class="h-1 w-full crimson-accent-bar" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-amber-400/10 blur-2xl" aria-hidden="true"></div>
+        <div class="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div class="space-y-2 max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-semibold">
-                    <i class="bi bi-controller"></i>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400 text-[#450a0a] text-[11px] font-extrabold uppercase tracking-wider">
+                    <i class="bi bi-controller" aria-hidden="true"></i>
                     <span>Arena Hiburan Publik &middot; {{ $liga->nama_liga ?? 'Liga Dam Batu' }}</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Arena Game &amp; Hiburan Meja 3D</h1>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-white tracking-tight">Arena Game &amp; Hiburan Meja 3D</h1>
+                <p class="text-xs sm:text-sm text-rose-100/90 leading-relaxed">
                     Nikmati 5 permainan interaktif gratis langsung di browser Anda sambil menanti jadwal pertandingan berikutnya. Seluruh progres dan rekor tersimpan otomatis di perangkat Anda.
                 </p>
             </div>
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors w-fit shrink-0">
-                <i class="bi bi-arrow-left"></i>
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
                 <span>Kembali ke Dashboard</span>
             </a>
         </div>
