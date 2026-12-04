@@ -62,7 +62,7 @@ class Berita extends Model
     public function renderBody(): string
     {
         return $this->format_isi === 'html'
-            ? BeritaMarkup::sanitizeHtml((string) $this->isi)
+            ? BeritaMarkup::formatHorizontalRules(BeritaMarkup::sanitizeHtml((string) $this->isi))
             : BeritaMarkup::toHtml((string) $this->isi);
     }
 

@@ -72,6 +72,29 @@ final class BeritaMarkup implements NodeRendererInterface
         return $sanitizer->sanitize($html);
     }
 
+    public static function formatHorizontalRules(string $safeHtml): string
+    {
+        $segments = preg_split('~(<(?:pre|code)\b[^>]*>.*?</(?:pre|code)>)~is', $safeHtml, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($segments === false) {
+            return $safeHtml;
+        }
+
+        foreach ($segments as $index => $segment) {
+            if ($index % 2 === 1) {
+                continue;
+            }
+
+            $segment = preg_replace('~<(p|div)\b[^>]*>\s*-{3,}\s*</\1>~i', '<hr>', $segment) ?? $segment;
+            $segment = preg_replace('~(<p\b[^>]*>)\s*-{3,}\s*(?:<br\s*/?>\s*)+~i', '<hr>$1', $segment) ?? $segment;
+            $segment = preg_replace('~(?:<br\s*/?>\s*)+-{3,}\s*</p>~i', '</p><hr>', $segment) ?? $segment;
+            $segment = preg_replace('~(?:<br\s*/?>\s*)+-{3,}(?:\s*<br\s*/?>)+~i', '</p><hr><p>', $segment) ?? $segment;
+            $segment = preg_replace('~<p\b[^>]*>\s*</p>~i', '', $segment) ?? $segment;
+            $segments[$index] = $segment;
+        }
+
+        return implode('', $segments);
+    }
+
     public static function hasContent(string $safeHtml): bool
     {
         return self::plainText($safeHtml) !== '' || preg_match('~<img\b[^>]*\bsrc="[^"]+"~i', $safeHtml) === 1;

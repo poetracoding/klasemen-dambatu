@@ -652,4 +652,47 @@ class BeritaTest extends TestCase
         $res->assertSee('Berita Trending Hari Ini');
         $res->assertSeeInOrder(['Berita Trending Hari Ini', 'Berita Viral Hari Ini', 'Berita Hari Ini Biasa']);
     }
+
+    public function test_triple_dash_separator_renders_as_full_width_horizontal_rule(): void
+    {
+        $admin = $this->createAdmin();
+        $liga = Liga::current();
+
+        $htmlBerita = Berita::create([
+            'liga_id' => $liga->id,
+            'user_id' => $admin->id,
+            'judul' => 'Berita Dengan Pemisah Garis',
+            'slug' => 'berita-dengan-pemisah-garis',
+            'kategori' => 'Rekap Laga',
+            'format_isi' => 'html',
+            'isi' => '<p>Paragraf satu.<br /><br />---<br />Sumber: AI.</p><p>---</p><p>Skor --- tetap teks biasa.</p>',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $this->get('/berita/' . $htmlBerita->slug)
+            ->assertOk()
+            ->assertSee('<hr>', false)
+            ->assertSee('Sumber: AI.')
+            ->assertSee('Skor --- tetap teks biasa.')
+            ->assertDontSee('<p>---</p>', false)
+            ->assertDontSee('<br />---<br />', false);
+
+        $textBerita = Berita::create([
+            'liga_id' => $liga->id,
+            'user_id' => $admin->id,
+            'judul' => 'Berita Teks Polos Pemisah',
+            'slug' => 'berita-teks-polos-pemisah',
+            'kategori' => 'Berita',
+            'format_isi' => 'text',
+            'isi' => "Isi berita.\n\n---\n\nSumber: Redaksi.",
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $this->get('/berita/' . $textBerita->slug)
+            ->assertOk()
+            ->assertSee('<hr />', false)
+            ->assertSee('Sumber: Redaksi.');
+    }
 }

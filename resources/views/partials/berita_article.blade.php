@@ -7,85 +7,77 @@
     $authorInitial = mb_strtoupper(mb_substr(trim($authorName) ?: 'R', 0, 1));
 
     $badgeTheme = match ($berita->kategori) {
-        'Rekap Laga' => [
-            'wrap' => 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/70',
-            'dot' => 'bg-rose-500',
-        ],
-        'Liputan' => [
-            'wrap' => 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/70',
-            'dot' => 'bg-indigo-500',
-        ],
-        'Pengumuman' => [
-            'wrap' => 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/70',
-            'dot' => 'bg-amber-500',
-        ],
-        default => [
-            'wrap' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70',
-            'dot' => 'bg-emerald-500',
-        ],
+        'Rekap Laga' => 'bg-amber-400 text-[#450a0a] border-amber-300/80',
+        'Liputan' => 'bg-rose-500/90 text-white border-rose-300/50',
+        'Pengumuman' => 'bg-white text-[#7a0b15] border-white/80',
+        default => 'bg-emerald-400 text-slate-950 border-emerald-200/80',
     };
 @endphp
 
-<div class="p-6 sm:p-9 lg:p-10">
-    <!-- Top Meta Badges -->
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ $badgeTheme['wrap'] }}">
-                <span class="w-1.5 h-1.5 rounded-full {{ $badgeTheme['dot'] }}" aria-hidden="true"></span>
-                {{ $berita->kategori }}
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                <i class="bi bi-clock" aria-hidden="true"></i> {{ $readMinutes }} menit baca
-            </span>
-        </div>
+<!-- Editorial Crimson Magazine Masthead -->
+<header class="relative overflow-hidden bg-gradient-to-br from-[#5a050c] via-[#880d1a] to-[#3b040a] text-white">
+    <div class="h-1 w-full bg-gradient-to-r from-red-600 via-amber-400 to-red-600" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-400/10 blur-2xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-20 w-64 h-64 rounded-full bg-rose-500/15 blur-2xl" aria-hidden="true"></div>
 
-        @unless ($isPreview)
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <i class="bi bi-eye text-indigo-500 dark:text-indigo-400" aria-hidden="true"></i>
-                <span class="tabular-nums font-semibold text-slate-700 dark:text-slate-200">{{ number_format($berita->views_count) }}</span> dibaca
-            </span>
-        @endunless
-    </div>
-
-    <!-- Headline -->
-    <h1 class="text-2xl sm:text-[2rem] lg:text-[2.15rem] font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.22] mb-5">
-        {{ $berita->judul }}
-    </h1>
-
-    <!-- Author & Published Timestamp Strip -->
-    <div class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-slate-100 dark:border-slate-800">
-        <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-xs font-bold flex items-center justify-center shadow-xs shrink-0" aria-hidden="true">
-                {{ $authorInitial }}
+    <div class="relative px-6 pt-7 sm:px-10 sm:pt-9 {{ !empty($coverUrl) ? 'pb-12 sm:pb-14' : 'pb-7 sm:pb-9' }}">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider border shadow-xs {{ $badgeTheme }}">
+                    {{ $berita->kategori }}
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/15 text-rose-100">
+                    <i class="bi bi-clock" aria-hidden="true"></i> {{ $readMinutes }} menit baca
+                </span>
             </div>
-            <div>
-                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">{{ $authorName }}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400">Redaksi {{ $liga->nama_liga ?? 'Liga Dam Batu' }}</div>
+
+            @unless ($isPreview)
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-black/20 border border-white/10 text-rose-100">
+                    <i class="bi bi-eye text-amber-300" aria-hidden="true"></i>
+                    <span class="tabular-nums font-bold text-white">{{ number_format($berita->views_count) }}</span> dibaca
+                </span>
+            @endunless
+        </div>
+
+        <h1 class="font-editorial text-2xl sm:text-[2.1rem] lg:text-[2.3rem] font-bold text-white tracking-tight leading-[1.18] mb-6">
+            {{ $berita->judul }}
+        </h1>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/15">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-amber-400 text-[#450a0a] text-xs font-black flex items-center justify-center shadow-xs shrink-0" aria-hidden="true">
+                    {{ $authorInitial }}
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-white">{{ $authorName }}</div>
+                    <div class="text-[11px] text-rose-200/90">Redaksi {{ $liga->nama_liga ?? 'Liga Dam Batu' }}</div>
+                </div>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-100">
+                <i class="bi bi-calendar3 text-amber-300" aria-hidden="true"></i>
+                <time datetime="{{ $displayDate->toIso8601String() }}">{{ $displayDate->format('d M Y, H:i') }} WIB</time>
             </div>
         </div>
-
-        <div class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <i class="bi bi-calendar3 text-indigo-500 dark:text-indigo-400" aria-hidden="true"></i>
-            <time datetime="{{ $displayDate->toIso8601String() }}">{{ $displayDate->format('d M Y, H:i') }} WIB</time>
-        </div>
     </div>
+</header>
 
-    <!-- Cover Image -->
-    @if (!empty($coverUrl))
-        <figure class="mb-7 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 shadow-xs">
-            <img src="{{ $coverUrl }}" alt="{{ $berita->judul }}" class="w-full max-h-[460px] object-cover">
-        </figure>
-    @endif
+<!-- Cover Image overlapping masthead -->
+@if (!empty($coverUrl))
+    <figure class="-mt-6 sm:-mt-8 mx-5 sm:mx-9 relative z-10 rounded-2xl overflow-hidden shadow-lg ring-4 ring-white dark:ring-slate-900 bg-slate-100 dark:bg-slate-800">
+        <img src="{{ $coverUrl }}" alt="{{ $berita->judul }}" class="w-full max-h-[460px] object-cover">
+    </figure>
+@endif
 
-    <!-- Standfirst / Ringkasan -->
+<!-- Editorial Paper Reading Area -->
+<div class="px-6 py-7 sm:px-10 sm:py-9 bg-[#fffdfa] dark:bg-slate-900">
     @if (!empty($berita->ringkasan))
-        <div class="border-l-4 border-indigo-500 dark:border-indigo-400 bg-gradient-to-r from-indigo-50/75 to-slate-50/40 dark:from-indigo-950/40 dark:to-slate-800/40 px-5 py-4 rounded-r-2xl text-[15px] sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed font-medium mb-7">
+        <div class="border-l-4 border-[#990d1b] dark:border-rose-500 bg-rose-50/50 dark:bg-rose-950/25 px-5 py-4 rounded-r-2xl text-base sm:text-[17px] text-slate-800 dark:text-slate-200 leading-relaxed font-medium mb-7">
             {{ $berita->ringkasan }}
         </div>
     @endif
 
-    <!-- Article Body -->
-    <div id="berita-article-body" class="berita-body font-scale-md text-slate-800 dark:text-slate-200">
+    <div id="berita-article-body" class="berita-body font-scale-md">
         {!! $berita->renderBody() !!}
     </div>
 </div>
