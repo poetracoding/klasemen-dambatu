@@ -9,23 +9,60 @@
 @endif
 
 @section('content')
-<div class="mb-6 flex items-center justify-between gap-3">
-    <a href="{{ route('berita.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
-        <i class="bi bi-arrow-left"></i> Kembali ke Daftar Berita
-    </a>
-    <a href="{{ route('home') }}" class="text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors">
-        Dashboard
-    </a>
+<!-- Reading Progress Bar -->
+<div aria-hidden="true" class="fixed top-16 inset-x-0 z-40 h-[3px] bg-transparent pointer-events-none">
+    <div id="berita-reading-progress" class="h-full w-0 bg-gradient-to-r from-indigo-600 via-violet-500 to-rose-500 transition-[width] duration-75"></div>
+</div>
+
+<!-- Top Bar: Breadcrumb & Reading Controls -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <a href="{{ route('berita.index') }}"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 shadow-2xs transition-colors cursor-pointer">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke Daftar Berita
+        </a>
+        <nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 ml-1">
+            <a href="{{ route('home') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Dashboard</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('berita.index') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Berita</a>
+            <span aria-hidden="true">/</span>
+            <span class="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[160px]">{{ $berita->kategori }}</span>
+        </nav>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <div role="group" aria-label="Ukuran teks baca"
+            class="inline-flex items-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-0.5 shadow-2xs">
+            <button type="button" data-font-scale="sm" aria-pressed="false" title="Ukuran teks kecil"
+                class="font-scale-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer">
+                A-
+            </button>
+            <button type="button" data-font-scale="md" aria-pressed="true" title="Ukuran teks normal"
+                class="font-scale-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer">
+                A
+            </button>
+            <button type="button" data-font-scale="lg" aria-pressed="false" title="Ukuran teks besar"
+                class="font-scale-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer">
+                A+
+            </button>
+        </div>
+        <a href="{{ route('home') }}" class="sm:hidden text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+            Dashboard
+        </a>
+    </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
     <!-- Artikel Utama -->
-    <article class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <article id="berita-main-article" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
         @include('partials.berita_article', ['coverUrl' => $berita->gambar_url, 'isPreview' => false])
 
-        <div class="px-6 pb-6 sm:px-8 sm:pb-8">
-            <!-- Bar Aksi: Reaksi Emoji & Bagikan -->
-            <div class="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <!-- Panel Reaksi & Bagikan -->
+        <div class="px-6 py-5 sm:px-9 sm:py-6 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3">
+                Bagaimana reaksi Anda terhadap berita ini?
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-4">
                 @include('partials.berita_reactions', [
                     'berita' => $berita,
                     'counts' => $reactionCounts ?? \App\Models\BeritaLike::emptyCounts(),
@@ -36,47 +73,47 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <a href="https://wa.me/?text={{ urlencode($berita->judul . ' - ' . route('berita.show', $berita->slug)) }}"
                         target="_blank" rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
-                        <i class="bi bi-whatsapp"></i> Bagikan WA
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition-colors">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Bagikan WA
                     </a>
                     <button type="button" onclick="copyBeritaUrl(this)" data-copy-url="{{ route('berita.show', $berita->slug) }}"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
-                        <i class="bi bi-link-45deg"></i> <span>Salin Link</span>
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+                        <i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Salin Link</span>
                     </button>
                 </div>
             </div>
         </div>
     </article>
 
-    <!-- Sidebar Berita Lainnya -->
-    <aside class="lg:col-span-4 space-y-4">
-        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6">
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <i class="bi bi-newspaper text-indigo-500"></i> Berita Lainnya
+    <!-- Sidebar Berita Lainnya & Trending -->
+    <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 sm:p-6">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="bi bi-newspaper text-indigo-500 dark:text-indigo-400" aria-hidden="true"></i> Berita Lainnya
                 </h2>
-                <a href="{{ route('berita.index') }}" class="text-xs font-semibold text-indigo-600 hover:underline">Semua &rarr;</a>
+                <a href="{{ route('berita.index') }}" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Semua &rarr;</a>
             </div>
 
             @if ($beritaTerkait->isEmpty())
                 <div class="text-xs text-slate-400 py-4 text-center">Belum ada berita lainnya.</div>
             @else
-                <div class="space-y-4">
+                <div class="space-y-3">
                     @foreach ($beritaTerkait as $item)
-                        <a href="{{ route('berita.show', $item->slug) }}" class="flex items-start gap-3 group">
+                        <a href="{{ route('berita.show', $item->slug) }}" class="flex items-start gap-3 group rounded-2xl p-1.5 -mx-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
                             @if ($item->gambar_url)
-                                <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}" class="w-16 h-14 rounded-xl object-cover border border-slate-200 shrink-0">
+                                <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}" class="w-16 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0">
                             @else
-                                <div class="w-16 h-14 rounded-xl bg-indigo-50 text-indigo-400 border border-indigo-100 flex items-center justify-center shrink-0">
-                                    <i class="bi bi-newspaper"></i>
+                                <div class="w-16 h-14 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-center shrink-0">
+                                    <i class="bi bi-newspaper" aria-hidden="true"></i>
                                 </div>
                             @endif
                             <div class="min-w-0">
-                                <div class="text-[11px] font-semibold text-indigo-600">{{ $item->kategori }}</div>
-                                <div class="text-xs font-bold text-slate-800 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-snug">
+                                <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">{{ $item->kategori }}</div>
+                                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
                                     {{ $item->judul }}
                                 </div>
-                                <div class="text-[11px] text-slate-400 mt-0.5 font-mono">
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
                                     {{ ($item->published_at ?? $item->created_at)->format('d/m/Y') }} &middot; {{ $item->likes_count }} suka
                                 </div>
                             </div>
@@ -87,7 +124,7 @@
         </div>
 
         <!-- Berita Trending Hari Ini -->
-        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 sm:p-6">
             <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <i class="bi bi-fire text-rose-500" aria-hidden="true"></i> Berita Trending Hari Ini
@@ -100,7 +137,7 @@
             @if (!isset($beritaTrendingHariIni) || $beritaTrendingHariIni->isEmpty())
                 <div class="text-xs text-slate-400 py-4 text-center">Belum ada berita trending hari ini.</div>
             @else
-                <div class="space-y-3.5">
+                <div class="space-y-2.5">
                     @foreach ($beritaTrendingHariIni as $idx => $trendItem)
                         @php
                             $rank = $idx + 1;
@@ -113,7 +150,7 @@
                             };
                         @endphp
                         <a href="{{ route('berita.show', $trendItem->slug) }}"
-                           class="flex items-start gap-3 group rounded-xl p-1.5 -mx-1.5 transition-colors {{ $isCurrent ? 'bg-indigo-50/70 dark:bg-indigo-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
+                           class="flex items-start gap-3 group rounded-2xl p-2 -mx-2 transition-colors {{ $isCurrent ? 'bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-indigo-200/70 dark:ring-indigo-800/60' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60' }}">
                             <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 mt-0.5 {{ $rankClass }}">
                                 {{ $rank }}
                             </span>
@@ -124,7 +161,7 @@
                                 <div class="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
                                     {{ $trendItem->judul }}
                                 </div>
-                                <div class="text-[11px] text-slate-400 mt-0.5 font-mono flex items-center gap-2">
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono flex items-center gap-2">
                                     <span><i class="bi bi-eye" aria-hidden="true"></i> {{ (int) $trendItem->views_count }}</span>
                                     <span>&middot;</span>
                                     <span><i class="bi bi-heart-fill text-rose-400" aria-hidden="true"></i> {{ (int) $trendItem->likes_count }}</span>
@@ -135,6 +172,20 @@
                 </div>
             @endif
         </div>
+
+        <!-- Pintasan Liga -->
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-700 dark:from-indigo-900 dark:to-slate-900 rounded-3xl p-5 text-white shadow-xs border border-indigo-500/30 dark:border-indigo-800/60">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-100/90 mb-1">Portal Liga</div>
+            <p class="text-xs text-indigo-100/90 leading-relaxed mb-3.5">Pantau klasemen terbaru dan jadwal tanding hari ini secara langsung.</p>
+            <div class="grid grid-cols-2 gap-2">
+                <a href="{{ route('klasemen') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition-colors">
+                    <i class="bi bi-list-ol" aria-hidden="true"></i> Klasemen
+                </a>
+                <a href="{{ route('jadwal.hari') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition-colors">
+                    <i class="bi bi-calendar-day" aria-hidden="true"></i> Jadwal
+                </a>
+            </div>
+        </div>
     </aside>
 </div>
 @endsection
@@ -144,14 +195,85 @@
 <script>
 function copyBeritaUrl(btn) {
     const url = btn.getAttribute('data-copy-url');
-    if (!url || !navigator.clipboard) return;
-    navigator.clipboard.writeText(url).then(function () {
+    if (!url) return;
+    const markCopied = function () {
         const span = btn.querySelector('span');
         if (span) {
             span.textContent = 'Tersalin!';
             setTimeout(function () { span.textContent = 'Salin Link'; }, 2000);
         }
-    });
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(markCopied);
+        return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        markCopied();
+    } catch (e) {}
+    ta.remove();
 }
+
+(function () {
+    const progressEl = document.getElementById('berita-reading-progress');
+    const articleEl = document.getElementById('berita-main-article');
+    if (progressEl && articleEl) {
+        let ticking = false;
+        const updateProgress = function () {
+            ticking = false;
+            const rect = articleEl.getBoundingClientRect();
+            const total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.55);
+            const passed = Math.min(total, Math.max(0, 88 - rect.top));
+            progressEl.style.width = ((passed / total) * 100).toFixed(1) + '%';
+        };
+        window.addEventListener('scroll', function () {
+            if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(updateProgress);
+            }
+        }, { passive: true });
+        updateProgress();
+    }
+
+    const bodyEl = document.getElementById('berita-article-body');
+    const scaleBtns = document.querySelectorAll('[data-font-scale]');
+    if (bodyEl && scaleBtns.length) {
+        const activeClasses = ['bg-indigo-50', 'dark:bg-indigo-950/70', 'text-indigo-700', 'dark:text-indigo-300'];
+        const idleClasses = ['text-slate-600', 'dark:text-slate-300'];
+
+        const applyScale = function (scale) {
+            const safeScale = ['sm', 'md', 'lg'].includes(scale) ? scale : 'md';
+            bodyEl.classList.remove('font-scale-sm', 'font-scale-md', 'font-scale-lg');
+            bodyEl.classList.add('font-scale-' + safeScale);
+            scaleBtns.forEach(function (btn) {
+                const isActive = btn.dataset.fontScale === safeScale;
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                activeClasses.forEach(function (c) { btn.classList.toggle(c, isActive); });
+                idleClasses.forEach(function (c) { btn.classList.toggle(c, !isActive); });
+            });
+            try {
+                localStorage.setItem('berita_font_scale', safeScale);
+            } catch (e) {}
+        };
+
+        let savedScale = 'md';
+        try {
+            savedScale = localStorage.getItem('berita_font_scale') || 'md';
+        } catch (e) {}
+        applyScale(savedScale);
+
+        scaleBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                applyScale(btn.dataset.fontScale);
+            });
+        });
+    }
+})();
 </script>
 @endsection

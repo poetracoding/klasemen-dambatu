@@ -666,18 +666,74 @@ html.dark .border-red-200 {
     }
 }
 
+.berita-body {
+  font-size: 1.03125rem;
+  line-height: 1.82;
+  color: #1e293b;
+  overflow-wrap: break-word;
+}
+
+html.dark .berita-body {
+  color: #e2e8f0;
+}
+
+.berita-body.font-scale-sm {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.berita-body.font-scale-md {
+  font-size: 1.03125rem;
+  line-height: 1.82;
+}
+
+.berita-body.font-scale-lg {
+  font-size: 1.15625rem;
+  line-height: 1.88;
+}
+
 .berita-body > * + * {
-  margin-top: 1rem;
+  margin-top: 1.15em;
 }
 
 .berita-body :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 1.65em;
+  margin-bottom: 0.45em;
   font-size: 1.25em;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: #0f172a;
+}
+
+html.dark .berita-body :is(h1, h2, h3, h4, h5, h6) {
+  color: #f8fafc;
+}
+
+.berita-body :is(strong, b) {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+html.dark .berita-body :is(strong, b) {
+  color: #ffffff;
 }
 
 .berita-body :is(ul, ol) {
   padding-inline-start: 1.5rem;
+}
+
+.berita-body li + li {
+  margin-top: 0.4em;
+}
+
+.berita-body li::marker {
+  color: #4f46e5;
+  font-weight: 700;
+}
+
+html.dark .berita-body li::marker {
+  color: #818cf8;
 }
 
 .berita-body ul {
@@ -689,8 +745,17 @@ html.dark .border-red-200 {
 }
 
 .berita-body blockquote {
-  border-inline-start: 3px solid #818cf8;
-  padding-inline-start: 1rem;
+  border-inline-start: 4px solid #6366f1;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0 0.85rem 0.85rem 0;
+  background: #f8fafc;
+  font-style: italic;
+  color: #334155;
+}
+
+html.dark .berita-body blockquote {
+  background: rgba(30, 41, 59, 0.7);
+  color: #cbd5e1;
 }
 
 .berita-body a {
@@ -745,6 +810,8 @@ html.dark .berita-suneditor.sun-editor {
 
 .berita-body img {
   height: auto;
+  border-radius: 0.85rem;
+  box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.12);
 }
 
 .berita-body .se-image-container {
