@@ -246,10 +246,14 @@ class UxGameAndPdfEnhancementsTest extends TestCase
             $res->assertStatus(200);
             $res->assertSee('01 Desember 2026');
             $res->assertDontSee('20 Januari 2027');
-            $res->assertSee('#0f172a', false);
-            $res->assertSee('#4f46e5', false);
-            $res->assertSee('#f59e0b', false);
-            $res->assertSee('#312e81', false);
+            $res->assertSee('#5a050c', false);
+            $res->assertSee('#990d1b', false);
+            $res->assertSee('#7a0b15', false);
+            $res->assertSee('#facc15', false);
+            $res->assertSee('#fb7185', false);
+            $res->assertSee('logo-sp-pln.png', false);
+            $res->assertSee('logo-sahata.png', false);
+            $res->assertSee('domino-accent.png', false);
             $res->assertSee('TANGGAL PERTANDINGAN (INPUT APLIKASI)');
             $res->assertSee('Tanggal pencatatan hasil real pertandingan di aplikasi');
             $res->assertSee($expectedLogoUrl, false);
