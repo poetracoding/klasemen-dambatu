@@ -474,6 +474,68 @@ class BeritaTest extends TestCase
         }
     }
 
+    public function test_visual_news_editor_preserves_image_alignment_and_rejects_unsafe_classes(): void
+    {
+        $this->actingAs($this->createAdmin());
+
+        $html = '<div class="se-component se-image-container __se__float-left fixed inset-0">'
+            . '<figure style="width: 276px;"><img src="https://example.org/kiri.png" alt="Kiri" data-align="left" data-proportion="true" style="width: 276px; height: 360px;"><figcaption>Klasemen Kiri</figcaption></figure></div>'
+            . '<div class="se-component se-image-container __se__float-center" style="min-width: 100%">'
+            . '<figure style="width: 100%;"><img src="https://example.org/tengah.png" alt="Tengah" data-align="center" data-proportion="false" style="width: 100%; height: auto;"></figure></div>'
+            . '<div class="se-component se-image-container __se__float-right" style="min-width: 9999px">'
+            . '<figure style="width: 200px;"><img src="https://example.org/kanan.png" alt="Kanan" data-align="right" style="width: 200px; height: 150px;"></figure></div>'
+            . '<p class="text-red-500">Paragraf berita <img src="https://example.org/bad.png" alt="Bad" data-align="javascript:alert(1)" data-proportion="invalid"></p>'
+            . '<div><figure style="width: 232px"><img src="https://example.org/lama.png" alt="Lama" style="width: 232px; height: 303px" loading="lazy"></figure></div>';
+
+        $input = [
+            'judul' => 'Berita Alignment Gambar',
+            'kategori' => 'Berita',
+            'status' => 'published',
+            'format_isi' => 'html',
+            'isi' => $html,
+        ];
+
+        $preview = $this->post('/admin/berita/pratinjau', $input)->assertOk();
+        $this->post('/admin/berita', $input)->assertRedirect(route('admin.berita.index'));
+        $berita = Berita::firstOrFail();
+
+        $this->assertStringContainsString('class="se-component se-image-container __se__float-left"', $berita->isi);
+        $this->assertStringContainsString('data-align="left"', $berita->isi);
+        $this->assertStringContainsString('data-proportion="true"', $berita->isi);
+        $this->assertStringContainsString('__se__float-center', $berita->isi);
+        $this->assertStringContainsString('min-width: 100%', $berita->isi);
+        $this->assertStringContainsString('data-align="center"', $berita->isi);
+        $this->assertStringContainsString('__se__float-right', $berita->isi);
+        $this->assertStringContainsString('data-align="right"', $berita->isi);
+        $this->assertStringContainsString('src="https://example.org/lama.png"', $berita->isi);
+        $this->assertStringNotContainsString('min-width: 9999px', $berita->isi);
+        $this->assertStringNotContainsString('fixed inset-0', $berita->isi);
+        $this->assertStringNotContainsString('text-red-500', $berita->isi);
+        $this->assertStringNotContainsString('javascript:alert', $berita->isi);
+
+        $edit = $this->get(route('admin.berita.edit', $berita))->assertOk();
+        $article = $this->get('/berita/' . $berita->slug)->assertOk();
+
+        foreach ([$preview, $article] as $response) {
+            $response->assertSee('se-component se-image-container __se__float-left', false)
+                ->assertSee('data-align="left"', false)
+                ->assertSee('__se__float-center', false)
+                ->assertSee('__se__float-right', false)
+                ->assertSee('https://example.org/lama.png', false)
+                ->assertDontSee('fixed inset-0', false)
+                ->assertDontSee('javascript:alert', false);
+        }
+
+        // Pada form edit, isi di-render dalam <textarea> (ter-escape HTML) sebelum dimuat SunEditor.
+        $edit->assertSee('se-component se-image-container __se__float-left')
+            ->assertSee('data-align="left"')
+            ->assertSee('data-proportion="true"')
+            ->assertSee('__se__float-center')
+            ->assertSee('__se__float-right')
+            ->assertDontSee('fixed inset-0')
+            ->assertDontSee('javascript:alert');
+    }
+
     public function test_multi_emoji_reactions_switch_toggle_and_reject_invalid_reaction(): void
     {
         $admin = $this->createAdmin();

@@ -45,8 +45,9 @@ final class BeritaMarkup implements NodeRendererInterface
             $config = (new HtmlSanitizerConfig())
                 ->defaultAction(HtmlSanitizerAction::Block)
                 ->allowElement('a', ['href'])
+                ->allowElement('div', ['style', 'class'])
                 ->allowElement('ol', ['start', 'style'])
-                ->allowElement('img', ['src', 'alt', 'width', 'height', 'style'])
+                ->allowElement('img', ['src', 'alt', 'width', 'height', 'style', 'data-align', 'data-proportion'])
                 ->allowElement('td', ['colspan', 'rowspan', 'style'])
                 ->allowElement('th', ['colspan', 'rowspan', 'scope', 'style'])
                 ->allowLinkSchemes(['http', 'https'])
@@ -57,7 +58,7 @@ final class BeritaMarkup implements NodeRendererInterface
                 ->withAttributeSanitizer(new BeritaStyleSanitizer)
                 ->withMaxInputLength(240000);
 
-            foreach (['div', 'p', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'ul', 'li',
+            foreach (['p', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'ul', 'li',
                 'blockquote', 'pre', 'code', 'sub', 'sup', 'figure', 'figcaption', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'hr', 'br'] as $element) {
                 $config = $config->allowElement($element, ['style']);
             }
